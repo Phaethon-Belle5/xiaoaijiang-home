@@ -2070,11 +2070,18 @@ function memAtlasRecords(){
     id:(p.cityKey||'unknown')+':'+(p.id!=null?p.id:i),
     kind:'image',
     src:viewUrl(p.image||p.url),
+    full:viewUrl(p.image||p.url),
+    thumb:thumbUrl(p.image||p.url),
     cityKey:p.cityKey||'',
     title:p.cityKey||'旅途',
     aspect:4/3,
     year:Number(String(p.date||'').slice(0,4))||undefined
   }));
+}
+/* 年轮树的贴图在树里最多只画到 768px，直接用 600 缩略图当贴图（总大小约 2.5MB，
+   是 1600 版的五分之一），点开大图时仍用 full 的 1600 原图。 */
+function memTreeRecords(){
+  return memAtlasRecords().map(r=>({...r,src:r.thumb||r.src,full:r.full||r.src}));
 }
 function memOpenFrame(title,html){
   const layer=document.getElementById('memFrameLayer');
@@ -2158,8 +2165,8 @@ function memTreeHtml(records){
 async function memOpenTree(){
   if(__memFrameLoading)return; __memFrameLoading=true;
   try{
-    if(!window.TravelRingTreeDocument)await loadScript('assets/travel-ring-tree/embedded.js?v=20261022b');
-    memOpenFrame('旅行年轮树', memTreeHtml(memAtlasRecords()));
+    if(!window.TravelRingTreeDocument)await loadScript('assets/travel-ring-tree/embedded.js?v=20261230b');
+    memOpenFrame('旅行年轮树', memTreeHtml(memTreeRecords()));
   }catch(e){ toast('加载失败：'+e.message); }
   finally{ __memFrameLoading=false; }
 }
@@ -2291,12 +2298,12 @@ function mountMemRings(){
   host.dataset.loaded='1';
   (async()=>{
     try{
-      if(!window.TravelRingTreeDocument)await loadScript('assets/travel-ring-tree/embedded.js?v=20261022b');
+      if(!window.TravelRingTreeDocument)await loadScript('assets/travel-ring-tree/embedded.js?v=20261230b');
       if(memTab!=='rings'||!document.body.contains(host))return;
       const f=document.createElement('iframe');
       f.title='旅行年轮树';
       f.style.cssText='position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
-      f.srcdoc=memTreeHtml(memAtlasRecords());
+      f.srcdoc=memTreeHtml(memTreeRecords());
       host.innerHTML='';
       host.appendChild(f);
     }catch(e){ host.innerHTML='<div class="mem-loading">加载失败：'+escHtml(e.message)+'</div>'; }

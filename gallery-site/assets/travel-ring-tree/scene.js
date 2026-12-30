@@ -680,6 +680,18 @@ export class TravelRingTreeScene extends CanopyScene {
     return { pos: target.clone().addScaledVector(dir, distance), target };
   }
 
+  // 点击进入（以及「重置视角」）时的默认近景：比全景推近约三成，
+  // 视点稍下移到树的中心，让树占满画面、草地仍落在年份条上沿。
+  overviewView(azimuth = .35) {
+    if (this.clusterMode) return this.wholeView(azimuth);
+    const v = this.wholeView(azimuth);
+    // 手机竖屏宽度本来就顶到边，只推近一成，避免把树冠切掉。
+    const phone = this.width / this.height < .8;
+    const target = v.target.clone(); target.y = phone ? 16 : 13;
+    const offset = v.pos.clone().sub(v.target).multiplyScalar(phone ? .9 : .76);
+    return { pos: target.clone().add(offset), target };
+  }
+
   _clampCamera() {
     if (this.ropeDrag) return;
     const target = this.controls.target, camera = this.camera.position;

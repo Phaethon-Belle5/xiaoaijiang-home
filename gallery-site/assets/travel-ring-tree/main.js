@@ -131,11 +131,11 @@ function buildUI() {
   $('rotation-toggle').addEventListener('click', () => { state.rotating = !state.rotating; syncRotation(); });
   $('rotation-direction').addEventListener('click', () => { state.direction *= -1; syncRotation(); });
   $('rotation-speed').addEventListener('click', () => { state.speed = state.speed % 3 + 1; syncRotation(); });
-  $('whole-view').addEventListener('click', () => { closePhoto(); selectCity(null); if (scene) scene.flyTo(scene.wholeView(.35), 1); });
+  $('whole-view').addEventListener('click', () => { closePhoto(); selectCity(null); if (scene) scene.flyTo(scene.overviewView(.35), 1); });
   $('city-layout').addEventListener('click', () => {
     if (!scene) return;
     closePhoto(); state.grouped = !state.grouped; scene.setClusterMode(state.grouped); renderCityNav(); selectCity(null);
-    scene.flyTo(scene.wholeView(.35), 1);
+    scene.flyTo(scene.overviewView(.35), 1);
   });
   $('photo-close').addEventListener('click', closePhoto);
   $('photo-prev').addEventListener('click', () => stepPhoto(-1)); $('photo-next').addEventListener('click', () => stepPhoto(1));
@@ -188,10 +188,14 @@ function loadTexture(photo) {
     image.onload = () => {
       if (done) return;
       try {
-        const ratio = Math.min(1, 768 / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio)); canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
-        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-        scene.setPhotoTexture(photo, canvas);
+        const maxSide = Math.max(image.naturalWidth, image.naturalHeight);
+        if (maxSide <= 768) scene.setPhotoTexture(photo, image);
+        else {
+          const ratio = 768 / maxSide;
+          const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio)); canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
+          canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+          scene.setPhotoTexture(photo, canvas);
+        }
       } catch { /* The original remains available in the city viewer. */ }
       finish();
     };
@@ -204,10 +208,16 @@ async function init() {
   try { scene = new TravelRingTreeScene($('scene'), { reducedMotion }); }
   catch { $('loading').hidden = true; $('fallback').hidden = false; document.body.classList.add('fallback'); return; }
   scene.buildRoom(); scene.setPhotos(catalog.photos, catalog.cities, catalog.years); bindPointer();
-  const view = scene.wholeView(.35);
-  scene.camera.position.copy(view.pos); scene.controls.target.copy(view.target); scene.camera.lookAt(view.target);
-  await Promise.all([scene.compile(), ...catalog.photos.map(loadTexture)]);
+  const view = scene.overviewView(.35);
+  const wide = scene.wholeView(.35);
+  scene.camera.position.copy(wide.pos); scene.controls.target.copy(wide.target); scene.camera.lookAt(wide.target);
+  const textures = Promise.all(catalog.photos.map(loadTexture));
+  await scene.compile();
+  // 贴图还没到齐也先把树交出来：先看树，照片随后陆续挂上去。
+  await Promise.race([textures, new Promise(resolve => setTimeout(resolve, 300))]);
   scene.settle(.5); scene.renderFirst(); $('loading').hidden = true; syncRunning();
+  // 先落在全景，再慢慢推到树前的固定近景。
+  scene.flyTo(view, 1.9);
   scene.on('contextrestored', () => { scene.resetPhotoTextures(); Promise.all(catalog.photos.map(loadTexture)).then(() => { scene.redraw(); syncRunning(); }); });
 }
 addEventListener('message', e => { if (e.source === parent && e.data?.type === 'platform:visibility') { hostActive = Boolean(e.data.active); syncRunning(); } });
