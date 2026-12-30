@@ -1,53 +1,41 @@
 // ════════════════════ 全网热点：源定义与取数 ════════════════════
-// 架构参考 rebang.today 的做法（实测其 nginx + Next.js 前端把 /api/* 全部代理到
-// 自己的后端，前端从不在请求路径上打上游；数据在服务端按 x-nextjs-stale-time 缓存）。
-// 这里做成三级：
-//   ① 浏览器 → CF 边缘缓存（caches.default 命中即返回，连 KV 都不用读）
-//   ② 边缘未命中 → KV（由 cron 每 15 分钟预热，正常情况下永远新鲜）
-//   ③ 都未命中 → 回源上游，成功后写回 KV 与边缘缓存
-// 上游可达性实测（2026-09-18，从 CF 出口实测）：
-//   · GitHub 官方 API    → 200，允许数据中心 IP
-//   · 60s.viki.moe       → 403，拒绝 CF 出口 IP
-//   · r.jina.ai 反代      → 403（60s 同样拒它）
-//   · api.allorigins.win → 超时 / 500
-//   · api.codetabs.com   → 超时
-// 结论：60s 系源在服务端无路可走，只有浏览器直连（住宅 IP）能拿到。
-// 因此给每源标注 origin：worker=服务端取得到；browser=服务端取不到。
-// 用户请求路径上「绝不为取不到的源等上游」，直接秒回空列表，由前端直连兜底。
-// 代理通道不再挂进候选链——它们只会把一次 403 变成十几秒的超时。
+// 2026-12-30 起四个榜单统一接入「小小API」(https://v2.xxapi.cn/api/<alias>)：
+//   百度 baiduhot · 哔哩哔哩 bilibilihot · 抖音 douyinhot · GitHub githubhot
+// 小小API 的免费接口服务端可直接取到，不再需要浏览器直连兜底。
+// 三级缓存：① CF 边缘缓存 caches.default → ② KV（cron 每 15 分钟预热）→ ③ 回源上游。
+// 缓存 key 从 v1 升到 v2：旧版的热榜缓存（旧 GitHub 官方榜 / 60s 源）不再被读到。
+// 上游的 Access Key 只放在 Worker 环境变量 XXAPI_ACCESS_KEY，绝不下发前端
+//（其文档标注这几个接口「无需密钥」，带 Key 只是走账号额度/留余地）。
 const HOT_SOURCES = {
-  github: { kind: 'github', label: 'GitHub' },
-  douyin: { kind: '60s', label: '抖音', path: 'douyin' },
-  weibo:  { kind: '60s', label: '微博', path: 'weibo' },
-  zhihu:  { kind: '60s', label: '知乎', path: 'zhihu' },
+  baidu:    { kind: 'xxapi', label: '百度', alias: 'baiduhot' },
+  bilibili: { kind: 'xxapi', label: '哔哩哔哩', alias: 'bilibilihot' },
+  douyin:   { kind: 'xxapi', label: '抖音', alias: 'douyinhot' },
+  github:   { kind: 'xxapi', label: 'GitHub', alias: 'githubhot' },
 };
-const HOT_ORIGIN = { github: 'worker', douyin: 'browser', weibo: 'browser', zhihu: 'browser' };
+const HOT_DEFAULT_SRC = 'baidu';
+const HOT_ORIGIN = { baidu: 'worker', bilibili: 'worker', douyin: 'worker', github: 'worker' };
 const HOT_LIMIT = 30;
 const HOT_FAIL_TTL = 600;              // 取数失败后的静默期（秒）
 const HOT_FRESH_MS = 20 * 60 * 1000;   // KV 内视为新鲜的时间
 const HOT_EDGE_S = 1800;               // 边缘缓存秒数
 const HOT_CACHE_ORIGIN = 'https://home.xiaoaijiang.cloud';
 const HOT_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+const HOT_KV_PREFIX = 'hot2:';
+const HOT_FAIL_PREFIX = 'hotfail2:';
+const XXAPI_BASE = 'https://v2.xxapi.cn/api/';
 
 // 边缘缓存键：必须落在本域（同 zone），否则 cache.put 会被拒绝
-const hotCacheKey = (src) => new Request(HOT_CACHE_ORIGIN + '/__hot/' + src, { method: 'GET' });
+const hotCacheKey = (src) => new Request(HOT_CACHE_ORIGIN + '/__hot/v2/' + src, { method: 'GET' });
 
 // 上游地址
-const hotUpstreams = (src) => {
-  if (HOT_SOURCES[src].kind === 'github') {
-    const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-    return [{
-      via: 'github',
-      url: 'https://api.github.com/search/repositories?q='
-        + encodeURIComponent('created:>' + since + ' stars:>50')
-        + '&sort=stars&order=desc&per_page=' + HOT_LIMIT,
-      headers: { 'User-Agent': 'xiaoaijiang-home-worker', 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
-    }];
-  }
+const hotUpstreams = (src, env) => {
+  const headers = { 'User-Agent': HOT_UA, 'Accept': 'application/json,text/plain,*/*' };
+  const key = env && env.XXAPI_ACCESS_KEY;
+  if (key) headers.Authorization = 'Bearer ' + key;
   return [{
-    via: 'direct',
-    url: 'https://60s.viki.moe/v2/' + HOT_SOURCES[src].path,
-    headers: { 'User-Agent': HOT_UA, 'Accept': 'application/json,text/plain,*/*' },
+    via: 'xxapi',
+    url: XXAPI_BASE + HOT_SOURCES[src].alias,
+    headers,
   }];
 };
 
@@ -64,42 +52,61 @@ function hotParseJson(text) {
 }
 
 // 归一化：统一成 { rank, title, desc, link, hot, ... }
+// 小小API 返回 { code:200, msg, data } —— 四个源的 data 形状各不相同：
+//   baidu    [{ index, title, url, desc, hot:"790万" }]
+//   bilibili [ "标题1", "标题2", ... ]（只有标题，没有链接/热度）
+//   douyin   [{ position, word, hot_value: 11182079, ... }]
+//   github   [{ title:"owner/repo", url, desc }]（没有 star 数）
 function hotNormalize(src, obj) {
   if (!obj) return null;
-  if (HOT_SOURCES[src].kind === 'github') {
-    const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.items) ? obj.items : null);
-    if (!arr) return null;
-    return arr.slice(0, HOT_LIMIT).map((it, i) => ({
-      rank: i + 1,
-      title: String((it && it.full_name) || ''),
-      desc: String((it && it.description) || '').slice(0, 140),
-      link: String((it && it.html_url) || ''),
-      hot: (it && it.stargazers_count != null) ? it.stargazers_count : '',
-      star: true,
-      up: String((it && it.language) || ''),
-    })).filter(x => x.title);
-  }
+  if (obj.code != null && Number(obj.code) !== 200) return null;
   const data = obj.data !== undefined ? obj.data : obj;
   const arr = Array.isArray(data) ? data : (Array.isArray(data && data.list) ? data.list : null);
   if (!arr) return null;
-  return arr.slice(0, HOT_LIMIT).map((it, i) => ({
-    rank: i + 1,
-    title: String(it && it.title != null ? it.title : ''),
-    desc: String((it && (it.detail || it.desc)) || '').slice(0, 140),
-    link: String((it && it.link) || ''),
-    hot: (it && (it.hot_value != null ? it.hot_value : it.hot_value_desc)) || '',
-  })).filter(x => x.title);
+  let rows;
+  if (src === 'bilibili') {
+    rows = arr.map((it, i) => {
+      const title = String(typeof it === 'string' ? it : ((it && (it.title || it.word)) || '')).trim();
+      return {
+        rank: i + 1,
+        title,
+        link: title ? 'https://search.bilibili.com/all?keyword=' + encodeURIComponent(title) : '',
+        hot: '',
+      };
+    });
+  } else if (src === 'douyin') {
+    rows = arr.map((it, i) => ({
+      rank: Number(it && it.position) || (i + 1),
+      title: String((it && it.word) || '').trim(),
+      link: it && it.word ? 'https://www.douyin.com/search/' + encodeURIComponent(it.word) : '',
+      hot: (it && it.hot_value != null) ? it.hot_value : '',
+    }));
+  } else if (src === 'github') {
+    rows = arr.map((it, i) => ({
+      rank: i + 1,
+      title: String((it && it.title) || '').trim(),
+      desc: String((it && it.desc) || '').slice(0, 140),
+      link: String((it && it.url) || ''),
+    }));
+  } else { // baidu
+    rows = arr.map((it, i) => ({
+      rank: Number(it && it.index) || (i + 1),
+      title: String((it && it.title) || '').trim(),
+      desc: String((it && it.desc) || '').slice(0, 140),
+      link: String((it && it.url) || ''),
+      hot: (it && it.hot != null) ? it.hot : '',
+    }));
+  }
+  const seen = Object.create(null);
+  return rows.filter(x => { const t = x.title; if (!t || seen[t]) return false; seen[t] = 1; return true; }).slice(0, HOT_LIMIT);
 }
 
 // 依次尝试各上游，返回第一个可用的
-async function hotFetchSource(src) {
+async function hotFetchSource(src, env) {
   const errors = [];
-  for (const t of hotUpstreams(src)) {
+  for (const t of hotUpstreams(src, env)) {
     try {
-      // 60s 系源（kind:'60s'）在服务端本来就够不到（60s.viki.moe 拒绝 CF 出口 IP），
-      // 给它 9 秒只会让前端干等；给它 4 秒快速失败即可，前端另有浏览器直连兜底。
-      const tmo = (HOT_SOURCES[src] && HOT_SOURCES[src].kind === '60s') ? 4000 : 9000;
-      const r = await fetch(t.url, { headers: t.headers, signal: AbortSignal.timeout(tmo) });
+      const r = await fetch(t.url, { headers: t.headers, signal: AbortSignal.timeout(9000) });
       if (!r.ok) { errors.push(t.via + ':' + r.status); continue; }
       const items = hotNormalize(src, hotParseJson(await r.text()));
       if (items && items.length) return { items, via: t.via, errors };
@@ -115,15 +122,15 @@ async function hotFetchSource(src) {
 async function hotRefresh(env, src) {
   const cfg = HOT_SOURCES[src];
   if (!cfg) return { ok: false, error: 'unknown_source' };
-  const r = await hotFetchSource(src);
+  const r = await hotFetchSource(src, env);
   if (!r.items || !r.items.length) {
     // 失败静默期：写一个短命标记，避免每个请求都去撞同一个打不通的上游
-    try { await env.STORE.put('hotfail:' + src, String(Date.now()), { expirationTtl: HOT_FAIL_TTL }); } catch (e) { /* 忽略 */ }
+    try { await env.STORE.put(HOT_FAIL_PREFIX + src, String(Date.now()), { expirationTtl: HOT_FAIL_TTL }); } catch (e) { /* 忽略 */ }
     return { ok: false, error: r.errors.join(' | ').slice(0, 160) };
   }
-  try { await env.STORE.delete('hotfail:' + src); } catch (e) { /* 忽略 */ }
+  try { await env.STORE.delete(HOT_FAIL_PREFIX + src); } catch (e) { /* 忽略 */ }
   const payload = { source: src, label: cfg.label, items: r.items, updatedAt: Date.now(), via: r.via };
-  try { await env.STORE.put('hot:' + src, JSON.stringify(payload), { expirationTtl: 12 * 3600 }); } catch (e) { /* 写失败不影响本次返回 */ }
+  try { await env.STORE.put(HOT_KV_PREFIX + src, JSON.stringify(payload), { expirationTtl: 12 * 3600 }); } catch (e) { /* 写失败不影响本次返回 */ }
   try {
     await caches.default.put(hotCacheKey(src), new Response(JSON.stringify(payload), {
       headers: {
@@ -509,8 +516,8 @@ export default {
 
     // ── GET /hot ── 全网热点（公开读取）
     if (p === '/hot' && method === 'GET') {
-      const want = String(url.searchParams.get('src') || 'github').toLowerCase();
-      const useSrc = HOT_SOURCES[want] ? want : 'github';
+      const want = String(url.searchParams.get('src') || HOT_DEFAULT_SRC).toLowerCase();
+      const useSrc = HOT_SOURCES[want] ? want : HOT_DEFAULT_SRC;
       const cfgSrc = HOT_SOURCES[useSrc];
       const ckey = hotCacheKey(useSrc);
       const edgeHdr = { 'Cache-Control': 'public, max-age=' + HOT_EDGE_S + ', stale-while-revalidate=600' };
@@ -527,7 +534,7 @@ export default {
 
       // ② KV：由 cron 每 15 分钟预热，正常情况下永远是新鲜的
       let cached = null;
-      try { const raw = await env.STORE.get('hot:' + useSrc); if (raw) cached = JSON.parse(raw); } catch (e) { cached = null; }
+      try { const raw = await env.STORE.get(HOT_KV_PREFIX + useSrc); if (raw) cached = JSON.parse(raw); } catch (e) { cached = null; }
       if (cached && Array.isArray(cached.items) && cached.items.length) {
         const fresh = Date.now() - (cached.updatedAt || 0) < HOT_FRESH_MS;
         if (!fresh && ctx && ctx.waitUntil) ctx.waitUntil(hotRefresh(env, useSrc).catch(() => {}));
@@ -540,12 +547,10 @@ export default {
         return json(cached, 200, { ...edgeHdr, 'X-Hot-Cache': 'kv' });
       }
 
-      // ③ KV 冷启动（首次部署 / cron 还没跑过）
-      //    只有「服务端确实取得到」的源才在这里等一次上游；取不到的源（60s 系）
-      //    立刻返回空列表，前端会用自己的浏览器直连兜底——绝不让用户等十几秒。
+      // ③ KV 冷启动（首次部署 / cron 还没跑过）：等一次上游并写回缓存
       if (HOT_ORIGIN[useSrc] === 'worker') {
         let inCooldown = false;
-        try { inCooldown = !!(await env.STORE.get('hotfail:' + useSrc)); } catch (e) { /* 读不到就当没冷却 */ }
+        try { inCooldown = !!(await env.STORE.get(HOT_FAIL_PREFIX + useSrc)); } catch (e) { /* 读不到就当没冷却 */ }
         if (!inCooldown) {
           const r = await hotRefresh(env, useSrc);
           if (r.ok) return json(r.payload, 200, { ...edgeHdr, 'X-Hot-Cache': 'upstream' });

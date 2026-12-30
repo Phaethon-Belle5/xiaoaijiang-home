@@ -3638,6 +3638,7 @@ function applyAll(){
   reportStep('入场动画',()=>initReveal());
   reportStep('音乐卡',()=>bindMusicCard());
   reportStep('视图状态',()=>renderViewState());
+  reportStep('热榜',()=>initHotTopics());
 }
 
 // 渲染分步执行：崩了不仅打日志，还在页面上留一条可见的红色提示
@@ -3811,15 +3812,15 @@ function renderMain(){
             </button>
           </div>
           <div class="hot-tabs" id="hot-tabs" role="tablist">
-            <button class="hot-tab on" data-src="github" role="tab" type="button">GitHub</button>
+            <button class="hot-tab on" data-src="baidu" role="tab" type="button">百度</button>
+            <button class="hot-tab" data-src="bilibili" role="tab" type="button">哔哩哔哩</button>
             <button class="hot-tab" data-src="douyin" role="tab" type="button">抖音</button>
-            <button class="hot-tab" data-src="weibo" role="tab" type="button">微博</button>
-            <button class="hot-tab" data-src="zhihu" role="tab" type="button">知乎</button>
+            <button class="hot-tab" data-src="github" role="tab" type="button">GitHub</button>
           </div>
           <div class="hot-list" id="hot-list">
             <div class="hot-state">正在获取热点…</div>
           </div>
-          <div class="hot-foot"><span id="hot-updated">—</span><span>公开聚合接口</span></div>
+          <div class="hot-foot"><span id="hot-updated">—</span><span>小小API</span></div>
         </div>
       </div>
     </section>
@@ -5418,9 +5419,11 @@ function renderPfTagbar(){
 // ============================================================
 // 全网热点（右卡）—— 数据经后端 Worker 代理聚合，避免浏览器直连第三方被 CORS/风控拦
 // ============================================================
-const HOT_SRC_LABEL={github:'GitHub',douyin:'抖音',weibo:'微博',zhihu:'知乎'};
-let _hotSrc='github';
+const HOT_SRC_LABEL={baidu:'百度',bilibili:'哔哩哔哩',douyin:'抖音',github:'GitHub'};
+const HOT_DEFAULT_SRC='baidu';
+let _hotSrc=HOT_DEFAULT_SRC;
 let _hotCache={};
+let _hotAt={};
 function fmtHotVal(v){
   if(v==null||v==='')return'';
   if(typeof v==='string')return v.replace(/\s+/g,'');
@@ -5456,59 +5459,12 @@ function renderHotList(list,src,note){
   }).join('');
   // 时间标注交给 setHotStaleBadge（它会显示"数据是多久前的"，比只显示当前时刻更有用）
 }
-// 60s 系来源允许浏览器直连，但会拒绝 Cloudflare 数据中心出口 IP（Worker 侧 403）。
-// 因此先走 Worker（有缓存），失败后再由浏览器直连兜底。
-const HOT_DIRECT={
-  douyin:{url:'https://60s.viki.moe/v2/douyin'},
-  weibo: {url:'https://60s.viki.moe/v2/weibo'},
-  zhihu: {url:'https://60s.viki.moe/v2/zhihu'},
-};
-function normalizeHot60s(arr){
-  return (Array.isArray(arr)?arr:[]).slice(0,30).map((it,i)=>({
-    rank:i+1,
-    title:String((it&&it.title)||''),
-    link:String((it&&it.link)||''),
-    hot:(it&&(it.hot_value!=null?it.hot_value:it.hot_value_desc))||'',
-  })).filter(x=>x.title);
-}
-// ---- 直连失败记忆 ----
-// 60s 系源（抖音/微博/知乎）服务端拿不到，只能浏览器直连 60s.viki.moe。
-// 国内网络下这个域名经常连不上，每次都要等满超时 —— 于是点一次卡十几秒。
-// 这里记住"哪个源直连失败过"，10 分钟内不再尝试，失败就快速给出提示。
-const HOT_DIRECT_FAIL_KEY='xiaoaijiang-hot-direct-fail-v1';
-const HOT_DIRECT_FAIL_TTL=10*60*1000;
-function hotDirectBlocked(src){
-  try{const a=JSON.parse(localStorage.getItem(HOT_DIRECT_FAIL_KEY)||'{}');return Date.now()-(a[src]||0)<HOT_DIRECT_FAIL_TTL;}catch(e){return false;}
-}
-function hotDirectMarkFail(src){
-  try{const a=JSON.parse(localStorage.getItem(HOT_DIRECT_FAIL_KEY)||'{}');a[src]=Date.now();localStorage.setItem(HOT_DIRECT_FAIL_KEY,JSON.stringify(a));}catch(e){}
-}
-function hotDirectMarkOk(src){
-  try{const a=JSON.parse(localStorage.getItem(HOT_DIRECT_FAIL_KEY)||'{}');if(a[src]){delete a[src];localStorage.setItem(HOT_DIRECT_FAIL_KEY,JSON.stringify(a));}}catch(e){}
-}
-async function loadHotDirect(src){
-  const cfg=HOT_DIRECT[src];
-  if(!cfg)return null;
-  if(hotDirectBlocked(src))return null;      // 最近失败过，不再干等
-  try{
-    // 超时从 12 秒收到 5 秒：连不上就快点失败，别把界面吊着
-    const r=await fetch(cfg.url,{signal:AbortSignal.timeout(5000),cache:'no-store'});
-    if(!r.ok){hotDirectMarkFail(src);return null;}
-    const j=await r.json();
-    const d=j&&j.data;
-    const arr=Array.isArray(d)?d:(d&&Array.isArray(d.list)?d.list:null);
-    const list=arr?normalizeHot60s(arr):null;
-    if(list&&list.length){hotDirectMarkOk(src);return list;}
-    hotDirectMarkFail(src);
-    return null;
-  }catch(e){hotDirectMarkFail(src);return null;}
-}
 // ---- 热榜本地缓存（解决"加载很慢"）----
-// 上游首次请求要 0.4~1.6s（60s 系还要走浏览器直连，更慢）。榜单本身几分钟才变一次，
+// 上游首次请求要 0.4~1.6s。榜单本身几分钟才变一次，
 // 因此把结果按 源+日期 存进 localStorage（6 小时有效）：
 //   · 命中缓存 → 立刻渲染，不再显示"正在获取"，后台静默刷新（stale-while-revalidate）
 //   · 手动点刷新 → 强制绕过缓存
-const HOT_LS_KEY='xiaoaijiang-hot-cache-v1';
+const HOT_LS_KEY='xiaoaijiang-hot-cache-v2';
 const HOT_LS_TTL=6*60*60*1000;
 // 缓存 10 分钟内视为"够新"，直接用它、不再打网络
 const HOT_LS_FRESH=10*60*1000;
@@ -5535,7 +5491,7 @@ function hotCacheSet(src,list){
 // 渲染并行），DOM 一就绪立刻就有数据可画。
 let _hotEarly=null,_hotEarlySrc='';
 function kickHotEarly(){
-  const src=_hotSrc||'github';
+  const src=_hotSrc||HOT_DEFAULT_SRC;
   if(hotCacheGet(src))return;            // 本地已有缓存就不必抢跑
   _hotEarlySrc=src;
   try{ _hotEarly=fetchHot(src).catch(()=>null); }catch(e){ _hotEarly=null; }
@@ -5544,12 +5500,12 @@ async function loadHot(src,force){
   src=src||_hotSrc;
   const box=document.getElementById('hot-list');
   if(force)delete _hotCache[src];
-  if(_hotCache[src]){renderHotList(_hotCache[src],src);return;}
+  if(_hotCache[src]){renderHotList(_hotCache[src],src);setHotStaleBadge(src,_hotAt[src]||Date.now());return;}
 
   // 1) 先看本地缓存：有就直接画出来，秒开
   const cached=hotCacheGet(src);
   if(cached){
-    _hotCache[src]=cached.list;
+    _hotCache[src]=cached.list;_hotAt[src]=cached.at;
     renderHotList(cached.list,src);
     setHotStaleBadge(src,cached.at);
     if(cached.fresh&&!force)return;      // 够新就不再请求
@@ -5557,7 +5513,7 @@ async function loadHot(src,force){
     fetchHot(src).then(list=>{
       if(list&&list.length){
         hotCacheSet(src,list);
-        _hotCache[src]=list;
+        _hotCache[src]=list;_hotAt[src]=Date.now();
         if(document.getElementById('hot-list')&&_hotSrc===src){
           renderHotList(list,src);setHotStaleBadge(src,Date.now());
         }
@@ -5577,7 +5533,7 @@ async function loadHot(src,force){
     list=await fetchHot(src);
   }
   if(list&&list.length){
-    hotCacheSet(src,list);_hotCache[src]=list;
+    hotCacheSet(src,list);_hotCache[src]=list;_hotAt[src]=Date.now();
     renderHotList(list,src);setHotStaleBadge(src,Date.now());
   }else{
     renderHotList([],src,'热点暂时取不到，点右上角刷新重试');
@@ -5590,22 +5546,9 @@ function setHotStaleBadge(src,at){
   const when=mins<1?'刚刚':(mins<60?mins+' 分钟前':Math.round(mins/60)+' 小时前');
   el.textContent=(HOT_SRC_LABEL[src]||src)+' · '+when;
 }
-// 取一次数据。
-// 60s 系源（抖音/微博/知乎）服务端根本够不到（60s.viki.moe 拒绝 CF 出口 IP），
-// 原来的顺序是"先等 Worker（要等很久）→ 失败后再浏览器直连（又等一轮）"，
-// 两段时间叠起来，点一下要十几秒。现在这类源直接先走浏览器直连，
-// Worker 只作为兜底（短超时），总等待时间砍掉一大半。
-const HOT_BROWSER_FIRST={douyin:1,weibo:1,zhihu:1};
+// 取一次数据：四个源现在都由 Worker 从「小小API」取数并缓存，
+// 前端不再直连任何第三方（省掉旧版 60s 源那一套直连兜底与失败记忆）。
 async function fetchHot(src){
-  const browserFirst=!!HOT_BROWSER_FIRST[src];
-  // 这类源服务端拿不到，直接只走浏览器直连（5 秒超时 + 失败记忆），不再等 Worker。
-  // 等 Worker 那 4~9 秒纯属白等，只会让用户觉得"点了没反应"。
-  if(browserFirst){
-    const d=await loadHotDirect(src);
-    if(d&&d.length)return d;
-    console.warn('hot '+src+' 直连取数失败（已记入静默期，10 分钟内不再尝试）');
-    return [];
-  }
   let list=[],err='';
   try{
     const r=await fetch(API_URL+'/hot?src='+encodeURIComponent(src),{signal:AbortSignal.timeout(8000),cache:'no-store'});
@@ -5614,17 +5557,15 @@ async function fetchHot(src){
     list=Array.isArray(j.items)?j.items:[];
     if(!list.length&&j.error)err=j.error;
   }catch(e){err=String(e.message||e);}
-  if(!list.length){
-    const direct=await loadHotDirect(src);
-    if(direct)list=direct;
-  }
   if(!list.length&&err)console.warn('hot '+src+' 取数失败:',err);
   return list;
 }
 // 后台预热其余榜单 —— 思路来自 rebang.today：它的代码里带 onPrefetchTab / onPrefetchSubTab，
 // 即用户还没点某个标签时就把数据先准备好。这里首屏渲染完成后错峰把其它三个源也拉一遍写进
 // localStorage，于是点别的标签是 0ms 直接出内容，而不是当场等 1~2s。
+let _hotPrefetchOn=false;
 function scheduleHotPrefetch(){
+  if(_hotPrefetchOn)return; _hotPrefetchOn=true;
   const order=Object.keys(HOT_SRC_LABEL).filter(s=>s!==_hotSrc);
   let i=0;
   const step=()=>{
@@ -5641,11 +5582,13 @@ function scheduleHotPrefetch(){
 function initHotTopics(){
   const tabs=document.getElementById('hot-tabs');
   if(!tabs)return;
+  // 重新渲染后会回到模板里的默认高亮，这里按当前选中的源把高亮同步回来
+  tabs.querySelectorAll('.hot-tab').forEach(x=>x.classList.toggle('on',x.dataset.src===_hotSrc));
   tabs.addEventListener('click',e=>{
     const t=e.target.closest('.hot-tab');
     if(!t)return;
     e.preventDefault();
-    _hotSrc=t.dataset.src||'github';
+    _hotSrc=t.dataset.src||HOT_DEFAULT_SRC;
     tabs.querySelectorAll('.hot-tab').forEach(x=>x.classList.toggle('on',x===t));
     loadHot(_hotSrc);
   });
@@ -5673,7 +5616,6 @@ setTimeout(async function(){
   applyAll();
   navigateTo(readViewFromHash(),{updateHash:false});
   try{initMusicPlayer();}catch(e){console.warn('music init:',e);}
-  try{initHotTopics();}catch(e){console.warn('hot init:',e);}
   window.addEventListener("load", function(){ if(!document.getElementById("main").innerHTML.length){applyAll();renderViewState();} });
 }, 0);;
 </script>
