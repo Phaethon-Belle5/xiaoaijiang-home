@@ -615,7 +615,7 @@ button,.btn,.slide-cta,.download-btn,input,textarea,select,.card-label,.nav-bran
 #topnav.scrolled{background:var(--glass-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--glass-border);box-shadow:0 1px 4px rgba(0,0,0,0.04)}
 .nav-brand{font-family:var(--font-display);font-size:1.05em;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:var(--space-3);letter-spacing:.04em;cursor:pointer;user-select:none;transition:color 0.3s}
 .nav-brand:hover{color:var(--wf-ink)}
-.nav-brand-star{font-size:1.2em;color:var(--gold);animation:starPulse 3s ease-in-out infinite}
+.nav-brand-star{font-size:1.2em;color:var(--gold);text-shadow:0 0 10px rgba(212,168,67,.35)}
 .nav-spacer{flex:1}
 .nav-actions{display:flex;align-items:center;gap:4px}
 .nav-icon-btn{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.05em;color:var(--text-secondary);transition:all 0.2s var(--ease-out)}
@@ -3504,10 +3504,14 @@ function playVideoQueue(stage,oldVid){
     v.style.opacity='1';
     if(oldVid){oldVid.style.opacity='0';setTimeout(()=>{try{oldVid.remove()}catch(e){}},700);}
     v.play().catch(()=>{});
+    if(document.hidden){v.dataset.resumePlay='1';v.pause();} // 后台新建的视频不要空转
     // ★ 每个背景播多久：优先用这条视频自己的 duration（云端配的是 20），否则用 20 秒
     const dur=Math.max(3,Number(item&&item.duration)||WP_INTERVAL_SEC)*1000;
     // ★ 随机播下一个（原来是无脑 +1 顺序播）
-    videoTimeout=setTimeout(()=>{
+    const tickNext=()=>{
+      if(document.hidden){videoTimeout=setTimeout(tickNext,2000);return;} // 后台不轮换/不解码
+      const visAt=window.__wpVisibleAt||0;
+      if(visAt&&Date.now()-visAt<dur){videoTimeout=setTimeout(tickNext,Math.max(500,dur-(Date.now()-visAt)));return;} // 刚回到前台，这轮重新计时
       if(videoQueue.length>1){
         let next=videoIdx;
         for(let g=0;g<20&&next===videoIdx;g++)next=Math.floor(Math.random()*videoQueue.length);
@@ -3516,7 +3520,8 @@ function playVideoQueue(stage,oldVid){
         videoIdx=(videoIdx+1)%videoQueue.length;
       }
       playVideoQueue(stage,v);
-    },dur);
+    };
+    videoTimeout=setTimeout(tickNext,dur);
     renderWpControls();
   };
   v.oncanplay=swap;v.onloadeddata=swap;
@@ -5811,6 +5816,22 @@ setTimeout(async function(){
     open(href,blank);
   },true);
 })();
+
+// ===== 页面在后台时暂停视频解码，回前台再继续（省 CPU/GPU/流量） =====
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){
+    document.querySelectorAll('video').forEach(function(v){
+      if(!v.paused){v.dataset.resumePlay='1';try{v.pause();}catch(e){}}
+    });
+  }else{
+    window.__wpVisibleAt=Date.now();
+    document.querySelectorAll('video[data-resume-play]').forEach(function(v){
+      delete v.dataset.resumePlay;
+      if(!v.isConnected)return;
+      var p=v.play();if(p&&p.catch)p.catch(function(){});
+    });
+  }
+});
 </script>
 
 </body>

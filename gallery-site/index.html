@@ -82,7 +82,7 @@ button{font-family:inherit;cursor:pointer}
 #topnav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;padding:0 var(--container-padding);transition:background .3s,box-shadow .3s}
 #topnav.scrolled{background:var(--glass-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--glass-border)}
 .nav-brand{font-family:var(--font-display);font-size:1.05em;font-weight:700;color:var(--text-primary);display:flex;align-items:center;gap:var(--space-3);letter-spacing:.04em;cursor:pointer;user-select:none;transition:color .3s}
-.nav-brand-star{font-size:1.2em;color:var(--gold);animation:starPulse 3s ease-in-out infinite}
+.nav-brand-star{font-size:1.2em;color:var(--gold);text-shadow:0 0 10px rgba(212,168,67,.35)}
 @keyframes starPulse{0%,100%{opacity:1}50%{opacity:.5}}
 .nav-spacer{flex:1}
 .nav-links{display:flex;align-items:center;gap:2px}
@@ -1089,11 +1089,15 @@ function scrollToMap(){document.getElementById('china-map').scrollIntoView({beha
   const cv=document.getElementById('ferrofluidBg');if(!cv)return;
   const ctx=cv.getContext('2d');let W=0,H=0,DPR=1;const blobs=[];
   const palette=['rgba(56,189,248,0.16)','rgba(125,211,252,0.14)','rgba(203,213,225,0.13)','rgba(14,165,233,0.15)'];
-  function resize(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=Math.max(1,W*DPR|0);cv.height=Math.max(1,H*DPR|0);ctx.setTransform(DPR,0,0,DPR,0,0);}
+  // 只是几团大模糊光斑：按 0.3 倍分辨率画再拉伸铺满，肉眼几乎无差别，GPU 填充量降到 1/11
+  const RS=0.3;
+  function resize(){DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;cv.width=Math.max(1,Math.round(W*RS));cv.height=Math.max(1,Math.round(H*RS));ctx.setTransform(RS,0,0,RS,0,0);}
   function initBlobs(){blobs.length=0;if(W<=0||H<=0)return;for(let i=0;i<7;i++)blobs.push({x:Math.random()*W,y:Math.random()*H,r:120+Math.random()*160,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,c:palette[i%palette.length],ph:Math.random()*6.28});}
-  let t=0,skip=0;
-  function draw(){skip++;if(skip<2){requestAnimationFrame(draw);return;}skip=0;t+=.006;ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';blobs.forEach(b=>{b.x+=b.vx;b.y+=b.vy;if(b.x<-b.r)b.x=W+b.r;if(b.x>W+b.r)b.x=-b.r;if(b.y<-b.r)b.y=H+b.r;if(b.y>H+b.r)b.y=-b.r;const rr=b.r*(1+Math.sin(t*1.3+b.ph)*.12);const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,rr);g.addColorStop(0,b.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,rr,0,6.2832);ctx.fill();});ctx.globalCompositeOperation='source-over';requestAnimationFrame(draw);}
-  addEventListener('resize',()=>{resize();initBlobs();});resize();initBlobs();requestAnimationFrame(draw);
+  let t=0,skip=0,raf=0;
+  function draw(){raf=0;if(document.hidden)return;skip++;if(skip<8){raf=requestAnimationFrame(draw);return;}skip=0;t+=.024;ctx.clearRect(0,0,W,H);ctx.globalCompositeOperation='lighter';blobs.forEach(b=>{b.x+=b.vx;b.y+=b.vy;if(b.x<-b.r)b.x=W+b.r;if(b.x>W+b.r)b.x=-b.r;if(b.y<-b.r)b.y=H+b.r;if(b.y>H+b.r)b.y=-b.r;const rr=b.r*(1+Math.sin(t*1.3+b.ph)*.12);const g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,rr);g.addColorStop(0,b.c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(b.x,b.y,rr,0,6.2832);ctx.fill();});ctx.globalCompositeOperation='source-over';raf=requestAnimationFrame(draw);}
+  function startBg(){if(!raf&&!document.hidden)raf=requestAnimationFrame(draw);}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else startBg();});
+  addEventListener('resize',()=>{resize();initBlobs();});resize();initBlobs();startBg();
 })();
 
 /* ===== 数据（读新 D1 API：/cities + /photos） ===== */
@@ -1258,12 +1262,12 @@ function citySeries(points,labelShow){
       symbolSize:4,itemStyle:{color:'rgba(148,163,184,.42)'},
       emphasis:{scale:1.6,itemStyle:{color:'rgba(203,213,225,.9)'}},z:4},
     // 已去过城市：发光点（缩小涟漪/光晕）
-    {name:'已记录城市',type:'effectScatter',coordinateSystem:'geo',data:norm.map(mk),
+    {name:'已记录城市',type:'effectScatter',coordinateSystem:'geo',data:norm.map(mk),showEffectOn:'emphasis',
       symbolSize:v=>Math.min(8+(v[2]||1)*1.4,18),rippleEffect:{brushType:'stroke',scale:2.4,period:4},
       label:{show:labelShow,formatter:p=>mapZoom>=2.4?p.data.cityName:String(p.data.photos.length),color:'#dbeafe',fontSize:10,position:'right'},
       itemStyle:{color:'#38bdf8',shadowBlur:8,shadowColor:'rgba(56,189,248,.5)'},z:6},
     // 家乡：金色五角星
-    {name:'家乡',type:'effectScatter',coordinateSystem:'geo',data:home.map(mk),
+    {name:'家乡',type:'effectScatter',coordinateSystem:'geo',data:home.map(mk),showEffectOn:'emphasis',
       symbol:STAR_PATH,symbolSize:v=>Math.min(24+(v[2]||1)*1.4,38),symbolKeepAspect:true,rippleEffect:{brushType:'stroke',scale:2.8,period:3.5},
       label:{show:true,formatter:p=>p.data.cityName,position:'top',color:'#f5c451',fontSize:11,fontWeight:'bold'},
       itemStyle:{color:'#f5c451',shadowBlur:14,shadowColor:'rgba(245,196,81,.7)'},z:7}
@@ -2875,7 +2879,8 @@ addEventListener('keydown',e=>{
   // Dust Text Reveal：标题「映像馆」由尘埃粒子汇聚成形（纯 canvas，无字体依赖）
   dustReveal(document.getElementById('launchTitleCanvas'),'映像馆',reduce);
   // Variable Proximity：eyebrow「PHOTO FOOTPRINTS · 光影足迹」随光标靠近变粗+变亮+发光
-  variableProximity(document.getElementById('launchEyebrow'),reduce);
+  const stopVp=variableProximity(document.getElementById('launchEyebrow'),reduce);
+  let exiting=false;
 
   const gc=document.getElementById('launchGlobe'),gx=gc.getContext('2d');
   const sc=document.getElementById('launchStars'),sx=sc.getContext('2d');
@@ -2986,12 +2991,16 @@ addEventListener('keydown',e=>{
     catch(e){console.warn('[globe] init 失败，保持简略地球：',e.message);return false;}
     // 先把贴图灌进缓存，免得第一帧画出来是个没贴图的球
     await Promise.all([preloadImg(GL_TEX+'earth-2048.jpg'),preloadImg(GL_TEX+'starfield-2048.jpg')]);
+    if(exiting){try{chart.dispose();}catch(e){}return false;}
     for(const t of GL_TIERS){
+      if(exiting){try{chart.dispose();}catch(e){}return false;}
       let threw=null;
       try{chart.setOption(glOption(t),true);}catch(e){threw=e;}
       if(threw){console.warn('[globe] '+t.name+' 抛错，降级重试：',threw.message);continue;}
       console.log('[globe] 已启用：'+t.name);
-      addEventListener('resize',function(){try{chart.setOption({globe:{viewControl:{distance:glDistance()}}});chart.resize();}catch(e){}});
+      const onGlResize=function(){if(!scr.__glChart)return;try{chart.setOption({globe:{viewControl:{distance:glDistance()}}});chart.resize();}catch(e){}};
+      addEventListener('resize',onGlResize);
+      scr.__glStop=()=>removeEventListener('resize',onGlResize);
       scr.__glChart=chart;
       glHost.classList.add('on');
       cancelAnimationFrame(raf);   // 写实地球已覆盖，停掉简略版的动画循环省电
@@ -3011,7 +3020,14 @@ addEventListener('keydown',e=>{
   function enter(){
     sessionStorage.setItem('mapgallery-launched','1');
     scr.classList.add('hide');
-    setTimeout(()=>{cancelAnimationFrame(raf);scr.remove();},1050);
+    exiting=true;
+    if(typeof stopVp==='function')stopVp();
+    cancelAnimationFrame(raf);
+    setTimeout(()=>{
+      if(scr.__glChart){try{scr.__glChart.dispose();}catch(e){}scr.__glChart=null;}
+      if(scr.__glStop)scr.__glStop();
+      scr.remove();
+    },1050);
   }
   document.getElementById('launchEnter').addEventListener('click',enter);
   scr.__enter=enter;
@@ -3076,10 +3092,10 @@ addEventListener('keydown',e=>{
 
   /* ===== Variable Proximity：拆字为 span，光标靠近按 gaussian 变粗+变亮+发光 ===== */
   function variableProximity(el,reduce){
-    if(!el)return;
+    if(!el)return ()=>{};
     const txt=el.textContent;el.textContent='';
     [...txt].forEach(ch=>{const s=document.createElement('span');s.className=ch===' '?'vp-char vp-space':'vp-char';s.textContent=ch;el.appendChild(s);});
-    if(reduce)return;
+    if(reduce)return ()=>{};
     const chars=[...el.querySelectorAll('.vp-char')];
     const R=90,FROM=350,TO=800;let mx=-9999,my=-9999,dirty=false,cache=[],cacheOk=false;
     const gauss=(d)=>Math.exp(-(d*d)/(2*R*R));
@@ -3097,9 +3113,12 @@ addEventListener('keydown',e=>{
       }
       rafVp=requestAnimationFrame(tick);
     }
-    addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dirty=true;},{passive:true});
-    addEventListener('resize',()=>{cacheOk=false;});
+    const onMove=e=>{mx=e.clientX;my=e.clientY;dirty=true;};
+    const onResize=()=>{cacheOk=false;};
+    addEventListener('mousemove',onMove,{passive:true});
+    addEventListener('resize',onResize);
     let rafVp=requestAnimationFrame(tick);
+    return function stopVp(){cancelAnimationFrame(rafVp);removeEventListener('mousemove',onMove);removeEventListener('resize',onResize);};
   }
 })();
 
