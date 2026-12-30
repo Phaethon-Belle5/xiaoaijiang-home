@@ -328,49 +328,13 @@ main{position:relative;z-index:1;max-width:var(--container-max);margin:0 auto;pa
 .img-viewer .nav-prev{left:28px}.img-viewer .nav-next{right:28px}
 .img-viewer .close-btn{position:absolute;top:22px;right:28px;width:42px;height:42px;border-radius:50%;background:rgba(248,250,252,.1);border:1px solid rgba(248,250,252,.18);color:#fff;font-size:22px;display:grid;place-items:center;backdrop-filter:blur(8px);transition:background .25s,transform .25s;z-index:20}
 .img-viewer .close-btn:hover{background:rgba(232,148,60,.55);transform:rotate(90deg)}
-.img-viewer .counter{position:absolute;top:24px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:14px;font-weight:500;background:rgba(0,0,0,.35);padding:6px 18px;border-radius:20px;backdrop-filter:blur(8px);z-index:20}
+.img-viewer #viewerCounter{position:absolute;top:24px;bottom:auto;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:14px;font-weight:500;background:rgba(0,0,0,.35);padding:6px 18px;border-radius:20px;backdrop-filter:blur(8px);z-index:20}
 .img-viewer .thumb-strip{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:8px 12px;background:rgba(0,0,0,.3);border-radius:12px;backdrop-filter:blur(8px);max-width:90vw;overflow-x:auto;overflow-y:hidden;z-index:20}
 .img-viewer .thumb-strip::-webkit-scrollbar{height:0}
 .img-viewer .thumb-strip .thumb{width:52px;height:52px;border-radius:6px;object-fit:cover;cursor:pointer;opacity:.5;flex-shrink:0;border:2px solid transparent;transition:opacity .2s,transform .2s,border-color .2s}
 .img-viewer .thumb-strip .thumb:hover{opacity:.85;transform:scale(1.05)}
 .img-viewer .thumb-strip .thumb.active{opacity:1;transform:scale(1.2);border-color:rgba(232,148,60,.8);box-shadow:0 4px 16px rgba(232,148,60,.3)}
 .img-viewer .hint{position:absolute;bottom:90px;right:28px;color:rgba(255,255,255,.3);font-size:11px;z-index:20}
-/* ===== 查看模式切换（普通 / 3D 照片环） ===== */
-.view-mode-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin-bottom:var(--space-6)}
-/* ===== 城市记忆：相册排版（按日期分组，1/2/3/4 图自动排版）===== */
-.vseg{display:flex;gap:0;border:1px solid var(--glass-border);border-radius:var(--radius-pill);overflow:hidden}
-.vseg-b{font:inherit;font-size:.78em;color:var(--text-muted);background:transparent;border:0;padding:4px 16px;cursor:pointer;transition:all .2s}
-.vseg-b:hover{color:var(--text-secondary)}
-.vseg-b.on{color:#1a1200;background:var(--gold)}
-.det-album{display:none;flex-direction:column;gap:var(--space-8);padding-bottom:var(--space-6)}
-.det-album.show{display:flex}
-.alb-group{position:relative}
-.alb-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:var(--space-3);
-  padding-bottom:8px;border-bottom:1px solid var(--glass-border)}
-.alb-date{font-family:var(--font-mono);font-size:.88em;color:var(--gold-bright);font-weight:600;letter-spacing:.02em}
-.alb-city{font-size:.78em;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.alb-n{font-size:.72em;color:var(--text-muted);margin-left:auto}
-.alb-grid{display:grid;gap:10px}
-.alb-grid.g1{grid-template-columns:1fr}
-.alb-grid.g2{grid-template-columns:1fr 1fr}
-.alb-grid.g3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}
-.alb-grid.g3 > :first-child{grid-row:1 / span 2}
-.alb-grid.g4{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
-.alb-grid.gN{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.alb-ph{position:relative;border-radius:var(--radius-md);overflow:hidden;cursor:pointer;background:rgba(255,255,255,.04);
-  border:1px solid var(--glass-border);transition:all .25s var(--ease-out);min-height:120px}
-.alb-ph:hover{border-color:var(--gold);box-shadow:0 8px 28px rgba(0,0,0,.5)}
-.alb-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s var(--ease-out)}
-.alb-ph:hover img{transform:scale(1.04)}
-.alb-grid.g1 .alb-ph{aspect-ratio:16/9}
-.alb-grid.g2 .alb-ph{aspect-ratio:4/3}
-.alb-grid.g3 .alb-ph{aspect-ratio:auto;min-height:calc(50% - 5px)}
-.alb-grid.g4 .alb-ph{aspect-ratio:1/1}
-.alb-grid.gN .alb-ph{aspect-ratio:1/1}
-.alb-cap{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 8px;font-size:.74em;color:#fff;
-  background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:0;transition:opacity .25s}
-.alb-ph:hover .alb-cap{opacity:1}
-.alb-empty{color:var(--text-muted);font-size:.84em;text-align:center;padding:var(--space-8) 0}
 /* ===== 旅行轨迹：路线清单 ===== */
 #tripPanel{position:absolute;left:16px;top:16px;width:280px;max-height:calc(100% - 32px);z-index:12;
   background:var(--glass-bg);border:1px solid var(--glass-border);border-radius:var(--radius-lg);
@@ -745,13 +709,6 @@ main{position:relative;z-index:1;max-width:var(--container-max);margin:0 auto;pa
   border-top-color:#7d8cff;animation:spSpin .9s linear infinite}
 @keyframes spSpin{to{transform:rotate(360deg)}}
 .mem-sub + .stream-host{margin-top:var(--space-4)}
-.view-mode-row .vm-label{font-size:.82em;color:rgba(255,255,255,.6);letter-spacing:.03em}
-[data-theme="light"] .view-mode-row .vm-label{color:var(--text-secondary)}
-.switch{position:relative;width:50px;height:28px;border-radius:var(--radius-pill);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);cursor:pointer;transition:background .25s var(--ease-out);flex-shrink:0}
-[data-theme="light"] .switch{background:rgba(0,0,0,.12);border-color:rgba(0,0,0,.1)}
-.switch .knob{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s var(--ease-out)}
-.switch[aria-checked="true"]{background:var(--gold);border-color:var(--gold)}
-.switch[aria-checked="true"] .knob{transform:translateX(22px)}
 /* ===== 3D 地球开屏 ===== */
 #launch{position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% 42%,#0a1424 0%,#050810 55%,#02030a 100%);overflow:hidden;opacity:1;transition:opacity 1s var(--ease-out)}
 #launch.hide{opacity:0;pointer-events:none}
@@ -1019,17 +976,7 @@ main{position:relative;z-index:1;max-width:var(--container-max);margin:0 auto;pa
     <div class="det-infobar" id="detInfobar"></div>
     <p class="det-desc" id="detDesc"></p>
     <div class="det-tags" id="detTags"></div>
-    <div class="view-mode-row">
-      <span class="vm-label">照片排版</span>
-      <div class="vseg" role="tablist">
-        <button class="vseg-b on" type="button" data-album="1" onclick="setDetAlbum(true)">相册</button>
-        <button class="vseg-b" type="button" data-album="0" onclick="setDetAlbum(false)">网格</button>
-      </div>
-      <span class="vm-label" style="margin-left:auto">3D 环图</span>
-      <button class="switch" id="ringSwitch" role="switch" aria-checked="false" aria-label="3D 环图开关" onclick="toggleRing()"><span class="knob"></span></button>
-    </div>
     <div class="det-photos" id="detPhotos"></div>
-    <div class="det-album" id="detAlbum"></div>
     <div class="det-attractions" id="detAttractions"></div>
   </div>
 </div>
@@ -1808,12 +1755,6 @@ function openMemMonth(key,fromId){                 // 打开某个月的照片�
   const list=g.photos.map(p=>byId.get(p.id)||normPhoto(p));
   let idx=0;
   if(fromId&&fromId>=0){const i=list.findIndex(p=>p.index===fromId);if(i>=0)idx=i;}
-  // 用户既然点了照片，就自动打开 3D 环图开关（否则只会弹一句"请先开启"）
-  if(!ringOn){
-    ringOn=true;
-    try{localStorage.setItem('xiaoaijiang-ring-on','1');}catch(e){}
-    if(typeof syncViewerModeUI==='function')syncViewerModeUI();
-  }
   openPhotos(list,idx,{title:key==='未标日期'?'未标日期':key.replace('-',' 年 ')+' 月'});
 }
 /* --- ③ 记忆书架：按省份分册 ---
@@ -2673,12 +2614,8 @@ searchInput.addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(!e.target.closest('.search-box'))searchResults.classList.remove('show');});
 
 /* ===== 城市详情页 ===== */
-/* 3D 环图开关：开→点照片进 3D 环查看；关→不打开查看器（默认关），记住偏好 */
-let ringOn=localStorage.getItem('xiaoaijiang-ring-on')==='1';
-function syncViewerModeUI(){const s=document.getElementById('ringSwitch');if(s)s.setAttribute('aria-checked',ringOn?'true':'false');}
-function toggleRing(){ringOn=!ringOn;localStorage.setItem('xiaoaijiang-ring-on',ringOn?'1':'0');syncViewerModeUI();toast(ringOn?'已开启 3D 环图，点照片即可查看':'已关闭 3D 环图');}
-// 开关控制：开→3D 环；关→提示需先开启
-function openPhotos(list,startIdx,opts){if(ringOn)openViewer(list,startIdx,opts);else toast('打开上方「3D 环图」开关即可查看照片');}
+// 点照片直接打开 3D 环查看器
+function openPhotos(list,startIdx,opts){openViewer(list,startIdx,opts);}
 function fmtMonthRange(photos){
   const ds=photos.map(p=>p.date).filter(Boolean).sort();
   if(!ds.length)return '—';
@@ -2713,52 +2650,7 @@ function openCityDetail(city){
   ).join('');
   window.__detPhotos=city.photos.map(p=>({dataUrl:viewUrl(p.image),caption:p.caption}));
   window.__detCity=city;
-  setDetAlbum(detAlbumOn);
-  syncViewerModeUI();
   const d=document.getElementById('city-detail');d.classList.add('show');d.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-}
-/* ============================================================
-   城市记忆：把照片按日期分组排成相册（1/2/3/4 图自动换排版）
-   ============================================================ */
-let detAlbumOn=true;
-function setDetAlbum(on){
-  detAlbumOn=!!on;
-  document.querySelectorAll('.vseg-b[data-album]').forEach(b=>b.classList.toggle('on',(b.dataset.album==='1')===detAlbumOn));
-  const grid=document.getElementById('detPhotos'),alb=document.getElementById('detAlbum');
-  if(grid)grid.style.display=detAlbumOn?'none':'';
-  if(alb)alb.classList.toggle('show',detAlbumOn);
-  if(window.__detCity)renderCityAlbum(window.__detCity);
-}
-function renderCityAlbum(city){
-  const alb=document.getElementById('detAlbum');
-  const grid=document.getElementById('detPhotos');
-  if(!alb)return;
-  const photos=(city&&city.photos)||[];
-  // 按日期分组（日期倒序；无日期的归到"未标日期"）
-  const by=new Map();
-  photos.forEach((p,i)=>{
-    const d=String(p.date||'').slice(0,10)||'未标日期';
-    if(!by.has(d))by.set(d,[]);
-    by.get(d).push({p:p,i:i});
-  });
-  const groups=[...by.entries()].sort((a,b)=>(a[0]==='未标日期'?1:0)-(b[0]==='未标日期'?1:0)||b[0].localeCompare(a[0]));
-  if(!groups.length){alb.innerHTML='<div class="alb-empty">这座城市还没有照片。</div>';return;}
-  const cls=n=>n===1?'g1':n===2?'g2':n===3?'g3':n===4?'g4':'gN';
-  alb.innerHTML=groups.map(([date,arr])=>{
-    const head='<div class="alb-head">'+
-        '<span class="alb-date">'+escHtml(date==='未标日期'?date:date.replace(/-/g,'.'))+'</span>'+
-        '<span class="alb-city">'+escHtml(city.name&&city.name!==city.cityName?city.name+' · '+city.cityName:city.cityName)+'</span>'+
-        '<span class="alb-n">'+arr.length+' 张</span>'+
-      '</div>';
-    const cells=arr.map(({p,i})=>
-      '<div class="alb-ph" onclick="openPhotos(window.__detPhotos,'+i+',{bgUrl:\''+String(viewUrl(city.cover||photos[0].image||'')).replace(/'/g,'%27')+'\'})">'+
-        '<img loading="lazy" src="'+escHtml(thumbUrl(p.image))+'" alt="">'+
-        (p.caption?'<span class="alb-cap">'+escHtml(String(p.caption).slice(0,60))+'</span>':'')+
-      '</div>').join('');
-    return '<div class="alb-group">'+head+'<div class="alb-grid '+cls(arr.length)+'">'+cells+'</div></div>';
-  }).join('');
-  if(grid&&!detAlbumOn)grid.style.display='';
-  if(grid&&detAlbumOn)grid.style.display='none';
 }
 function closeCityDetail(){const d=document.getElementById('city-detail');d.classList.remove('show');d.setAttribute('aria-hidden','true');document.body.style.overflow='';}
 /* ===== 景点 ===== */
@@ -2866,7 +2758,7 @@ addEventListener('keydown',e=>{
   viewer.addEventListener('touchstart',e=>{if(e.target.closest('.nav-btn')||e.target.closest('.close-btn')||e.target.closest('.thumb'))return;touching=true;tStartX=e.touches[0].clientX;tStartRot=ringRotation;vRing.classList.add('dragging');},{passive:true});
   viewer.addEventListener('touchmove',e=>{if(!touching)return;ringRotation=tStartRot+stickyDamp(e.touches[0].clientX-tStartX);vRing.style.transform='rotateY('+ringRotation+'deg)';},{passive:true});
   viewer.addEventListener('touchend',()=>{if(!touching)return;touching=false;vRing.classList.remove('dragging');const steps=Math.round(-(ringRotation-tStartRot)/angleStep);if(steps!==0)switchTo(currentIdx+steps);else{ringRotation=tStartRot;vRing.style.transform='rotateY('+ringRotation+'deg)';}});
-  document.addEventListener('keydown',e=>{if(!viewer.classList.contains('show'))return;if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft')prev();else if(e.key==='ArrowRight')next();});
+  document.addEventListener('keydown',e=>{if(!viewer.classList.contains('show'))return;if(e.key==='Escape')closeViewer();else if(e.key==='ArrowLeft')prev();else if(e.key==='ArrowRight')next();else return;e.stopPropagation();});
   window.openViewer=openViewer;
 })();
 
