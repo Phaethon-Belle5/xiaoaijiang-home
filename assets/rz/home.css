@@ -253,15 +253,14 @@ body.rz-home-view #footer-main{
 .rz-tile-panel{
   position:absolute;left:14px;right:14px;top:14px;z-index:3;
   border-radius:18px;padding:clamp(14px,1.6vw,24px) clamp(16px,1.9vw,28px) clamp(14px,1.5vw,22px);
-  background:rgba(255,248,241,.58);
-  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
-  border:1px solid rgba(255,255,255,.52);box-shadow:0 12px 32px rgba(36,19,34,.09);
+  background:transparent;
+  border:1px solid transparent;box-shadow:none;
   transition:background .4s;
 }
-.rz-tile:hover .rz-tile-panel{background:rgba(255,248,241,.76)}
-.rz-tile-no{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:var(--rz-accent)}
-.rz-tile-name{display:block;margin:5px 0 6px;font-family:var(--rz-serif);font-weight:400;font-size:clamp(26px,3.1vw,46px);line-height:1.15;letter-spacing:.03em;color:#150b10}
-.rz-tile-desc{display:block;font-size:clamp(12px,1.02vw,14px);line-height:1.7;color:#493940;max-width:32em}
+.rz-tile:hover .rz-tile-panel{background:transparent}
+.rz-tile-no{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(8,4,12,.85),0 0 3px rgba(8,4,12,.8)}
+.rz-tile-name{display:block;margin:5px 0 6px;font-family:var(--rz-serif);font-weight:400;font-size:clamp(26px,3.1vw,46px);line-height:1.15;letter-spacing:.03em;color:#fff;text-shadow:0 2px 22px rgba(8,4,12,.75),0 1px 4px rgba(8,4,12,.7)}
+.rz-tile-desc{display:block;font-size:clamp(12px,1.02vw,14px);line-height:1.7;color:rgba(255,255,255,.95);text-shadow:0 1px 14px rgba(8,4,12,.95),0 1px 4px rgba(8,4,12,.85);max-width:32em}
 .rz-tile-go{
   position:absolute;left:24px;bottom:20px;z-index:3;
   display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
