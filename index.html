@@ -1414,6 +1414,7 @@ main#main{position:relative;z-index:1}
   .pill-nav-wrap.open{display:flex;position:fixed;top:var(--nav-h);left:0;right:0;background:var(--glass-bg);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);flex-direction:column;padding:var(--space-3);z-index:999;border-radius:0 0 var(--radius-lg) var(--radius-lg)}
   .pill-nav-wrap.open{display:flex;}
   .pill-nav-wrap.open .pill-nav-item{width:100%;justify-content:center;padding:12px 16px;font-size:.85em}
+  .pill-nav-wrap:not(.open){display:none}
   .nav-hamburger{display:flex}
   .nav-spacer{display:none}
   .bento-grid{grid-template-columns:1fr}
@@ -1433,6 +1434,8 @@ main#main{position:relative;z-index:1}
 }
 @media(min-width:769px){.pill-nav-wrap{display:flex!important}}
 </style>
+<link rel="stylesheet" href="assets/fonts/rz/fonts.css">
+<link rel="stylesheet" href="assets/rz/home.css?v=1">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -2841,6 +2844,7 @@ function bindCarouselPause(){
   tr.addEventListener('focusout',()=>setTimeout(resumeCarousel,500));
 }
 function renderViewState(){
+  document.body.classList.toggle('rz-home-view',currentView==='home');
   document.querySelectorAll('#main .view').forEach(v=>v.classList.toggle('active',v.dataset.view===currentView));
   document.querySelectorAll('.pill-nav-item').forEach(l=>l.classList.toggle('on',l.dataset.nav===currentView));
   if(currentView==='home'){startCarousel();bindCarouselPause();}else stopCarousel();
@@ -2852,6 +2856,10 @@ function renderViewState(){
   });
   if(currentView==='gallery')initMapAlbum();else disposeMap();
   if(currentView==='dimension')renderDimension();
+  try{
+    if(currentView==='home'){if(typeof initHomeFx==='function')initHomeFx();}
+    else if(typeof rzLeaveHome==='function')rzLeaveHome();
+  }catch(e){console.error('home fx:',e);}
 }
 function navigateTo(view,opts){
   opts=opts||{};
@@ -3730,100 +3738,210 @@ function renderMain(){
          VIEW: HOME (FULL-SCREEN CAROUSEL HERO)
          ============================================================ -->
     <div class="view" data-view="home" id="view-home">
-    <section id="carousel-section">
-      <div class="carousel-track" id="carousel-track" role="region" aria-roledescription="轮播" aria-label="首页轮播">
-        <!-- Slide 1: Bio -->
-        <div class="carousel-slide active" data-index="0">
-          <div class="slide-vignette"></div>
-          <div class="slide-content">
-            <p class="slide-eyebrow">${escHtml(c.slide2Eyebrow||'About the Realm')}</p>
-            <h1 class="slide-headline">${escHtml(c.slide2Headline||'关于这个世界')}</h1>
-            <p class="slide-bio">${escHtml(p.bio)}</p>
-            <button class="slide-cta" onclick="navigateTo('memos')">${escHtml(c.slide2Cta||'逛逛说说')} <span style="font-size:1.1em">→</span></button>
-          </div>
-        </div>
-        <!-- Slide 2: Profile Hero（头像页，居中）-->
-        <div class="carousel-slide" data-index="1">
-          <div class="slide-vignette"></div>
-          <div class="slide-content reveal reveal-d1">
-            <img class="slide-avatar" src="${p.avatar||fallbackAvatar()}" alt="${escHtml(p.name)}" onerror="this.src=fallbackAvatar()" onclick="${isAdmin?'document.getElementById(\'avatar-upload\').click()':''}">
-            <p class="slide-eyebrow">${escHtml(c.slide1Eyebrow||'Fantasy Realm')}</p>
-            <h1 class="slide-headline shiny-text">${escHtml(p.name)}</h1>
-            <p class="slide-bio">${escHtml(p.tagline)}</p>
-            <button class="slide-cta" onclick="navigateTo('content')">${escHtml(c.slide1Cta||'探索世界')} <span style="font-size:1.1em">→</span></button>
-            <p class="visit-badge"><span id="visit-count"></span></p>
-          </div>
-        </div>
-        <!-- Slide 3: About text -->
-        <div class="carousel-slide" data-index="2">
-          <div class="slide-vignette"></div>
-          <div class="slide-content">
-            <p class="slide-eyebrow">${escHtml(c.slide3Eyebrow||'冒险编年史')}</p>
-            <h1 class="slide-headline">${escHtml(c.slide3Headline||'冒险编年史')}</h1>
-            <p class="slide-bio">${escHtml((data.about?.text||'').substring(0,150))}${(data.about?.text||'').length>150?'...':''}</p>
-            <a class="slide-cta" href="${GALLERY_URL}" target="_blank" rel="noopener">${escHtml(c.slide3Cta||'去看映像馆')} <span style="font-size:1.1em">→</span></a>
-          </div>
-        </div>
-      </div>
-      <button class="carousel-arrow prev" onclick="carouselPrev()" aria-label="上一张">&#10094;</button>
-      <button class="carousel-arrow next" onclick="carouselNext()" aria-label="下一张">&#10095;</button>
-      <div class="carousel-dots" id="carousel-dots"></div>
-    </section>
+    <div class="rz-home">
 
-    <!-- ============================================================
-         MUSIC CARD (主页音乐播放器卡片)
-         ============================================================ -->
-    <section class="music-card-section reveal">
-      <div class="home-pair">
-        <!-- 左：竖长条音乐播放卡 -->
-        <div class="music-card">
-          <div class="mc-disc" id="mc-disc"><div class="mc-disc-hole"></div></div>
-          <div class="mc-info">
-            <p class="mc-eyebrow">♪ Music Player</p>
-            <h3 class="mc-title" id="mc-title">未在播放</h3>
-            <div class="mc-stage">
-              <p class="mc-lyric" id="mc-lyric">♪ 设置网易云歌曲ID后，这里同步显示歌词 ♪</p>
-              <div class="mc-playlist" id="mc-playlist"></div>
-            </div>
-            <div class="mc-progress" id="mc-progress"><div class="mc-bar" id="mc-bar"></div></div>
-            <div class="mc-controls">
-              <button class="mc-btn" id="mc-prev" title="上一首" aria-label="上一首"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M20 5v14a1 1 0 0 1 -1.5 .87l-9 -5a1 1 0 0 1 0 -1.74l9 -5A1 1 0 0 1 20 5z"/><rect x="4" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
-              <button class="mc-btn mc-play" id="mc-play" title="播放/暂停" aria-label="播放/暂停"><svg class="ic-play" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><rect x="7" y="5" width="3.4" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.1"/></svg></button>
-              <button class="mc-btn" id="mc-next" title="下一首" aria-label="下一首"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M4 5v14a1 1 0 0 0 1.5 .87l9 -5a1 1 0 0 0 0 -1.74l-9 -5A1 1 0 0 0 4 5z"/><rect x="17.4" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
-            </div>
-            <button id="mc-list-btn" class="mc-list-btn">播放列表</button>
+      <!-- ============================================================
+           HERO — 巨大 WELCOME 压在动态视频壁纸上
+           #wp-stage 会被 assets/rz/home.js 裁成斜四边形、随滚动收小并上移
+           ============================================================ -->
+      <section class="rz-hero" id="rz-hero" aria-label="欢迎">
+        <span class="rz-hero-tint" aria-hidden="true"></span>
+        <div class="rz-hero-top">
+          <div class="rz-hero-chips">
+            <span class="rz-chip"><i></i>${escHtml(p.name||'伶俜')} · 幻想之境</span>
+            <span class="rz-chip">EST. 2026</span>
           </div>
         </div>
+        <div class="rz-hero-inner">
+          <h1 class="rz-hero-welcome">WELCOME</h1>
+          <p class="rz-hero-script" aria-hidden="true">lingping</p>
+          <p class="rz-hero-sub">This is only the beginning</p>
+          <p class="rz-hero-tag">${escHtml(p.tagline||'记录生活 · 分享热爱')}</p>
+          <button type="button" class="rz-btn rz-btn-primary" onclick="rzScrollTo('rz-about')">✈&nbsp; EXPLORE</button>
+        </div>
+        <div class="rz-hero-foot">
+          <span class="rz-hero-mark">${escHtml(p.name||'伶俜')}</span>
+          <span class="rz-hero-side">
+            <span class="rz-hero-scroll">SCROLL TO EXPLORE <b>↓</b></span>
+            <span class="rz-hero-meta">01 — WELCOME</span>
+          </span>
+        </div>
+      </section>
 
-        <!-- 中：更新日志（默认收起，点条目展开看这次改了什么） -->
-        <div class="hp-slot" id="hp-slot">
-          ${logCardHTML()}
-        </div>
+      <!-- ============================================================
+           ABOUT — FEEL FREE TO KEEP SCROLLING DOWN
+           ============================================================ -->
+      <section class="rz-about" id="rz-about">
+        <p class="rz-kicker">WELCOME TO LINGPING'S REALM</p>
+        <h2 class="rz-about-title">FEEL FREE TO<br>KEEP SCROLLING DOWN</h2>
+        <p class="rz-about-lede">${escHtml(p.bio||'').replace(/\n/g,'<br>')}</p>
+        <p class="rz-about-hint">继续下滑 · 推门进来</p>
+      </section>
 
-        <!-- 右：全网热点 -->
-        <div class="hot-card" id="hot-card">
-          <div class="hot-head">
-            <div>
-              <p class="hot-eyebrow">Trending Now</p>
-              <h3 class="hot-title">全网热点</h3>
+      <!-- ============================================================
+           REVEAL — sticky 窗口，随滚动从 58vw×52vh 放大到全屏
+           ============================================================ -->
+      <section class="rz-reveal" id="rz-reveal">
+        <div class="rz-reveal-pin">
+          <figure class="rz-window" id="rz-window">
+            <img class="rz-window-img" id="rz-window-img" src="/assets/rz/about.jpg" alt="龙族 · 上杉绘梨衣" loading="lazy">
+            <div class="rz-window-top" id="rz-window-top">
+              <span>WELCOME TO ${escHtml(p.name||'伶俜')}</span>
+              <span>NO. 2026</span>
             </div>
-            <button class="hot-refresh" id="hot-refresh" type="button" title="刷新" aria-label="刷新热点">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1 -2.64 -6.36"/><path d="M21 3v6h-6"/></svg>
-            </button>
-          </div>
-          <div class="hot-tabs" id="hot-tabs" role="tablist">
-            <button class="hot-tab on" data-src="baidu" role="tab" type="button">百度</button>
-            <button class="hot-tab" data-src="bilibili" role="tab" type="button">哔哩哔哩</button>
-            <button class="hot-tab" data-src="douyin" role="tab" type="button">抖音</button>
-            <button class="hot-tab" data-src="github" role="tab" type="button">GitHub</button>
-          </div>
-          <div class="hot-list" id="hot-list">
-            <div class="hot-state">正在获取热点…</div>
-          </div>
-          <div class="hot-foot"><span id="hot-updated">—</span><span>小小API</span></div>
+            <figcaption class="rz-window-cap" id="rz-window-cap">
+              <small>SCROLL TO IMMERSE</small>
+              <strong>把看过的风景、走过的城市和此刻的心情，<br>慢慢收进这片自留地。</strong>
+            </figcaption>
+          </figure>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- ============================================================
+           BENTO — 四个片段
+           ============================================================ -->
+      <section class="rz-bento" id="rz-fragments">
+        <header class="rz-sec-head">
+          <div>
+            <p class="rz-kicker">A PUBLIC CORNER OF IMAGINATION</p>
+            <h2 class="rz-sec-title">四个片段，拼成伶俜的日常</h2>
+          </div>
+          <p class="rz-sec-note">从一段说说、一部番剧，到一张照片——这里收着正在读、正在看、正在生活的东西。</p>
+        </header>
+        <div class="rz-tiles">
+          <a class="rz-tile rz-t1" href="#/memos">
+            <img src="/assets/rz/t-say.jpg" alt="说说" loading="lazy">
+            <span class="rz-tile-panel">
+              <span class="rz-tile-no">片段 01 · NOTES</span>
+              <span class="rz-tile-name">说说</span>
+              <span class="rz-tile-desc">日常的碎片、偶尔的念头，都轻轻写在这一页。</span>
+            </span>
+            <span class="rz-tile-go">进入说说 <span>→</span></span>
+          </a>
+          <a class="rz-tile rz-t2" href="#/dimension">
+            <img src="/assets/rz/t-dim.jpg" alt="次元柜" loading="lazy">
+            <span class="rz-tile-panel">
+              <span class="rz-tile-no">片段 02 · CABINET</span>
+              <span class="rz-tile-name">次元柜</span>
+              <span class="rz-tile-desc">看过的书、电影和玩过的游戏，都收在这里。</span>
+            </span>
+            <span class="rz-tile-go">翻翻次元柜 <span>→</span></span>
+          </a>
+          <a class="rz-tile rz-t3" href="${GALLERY_URL}" target="_blank" rel="noopener">
+            <img src="/assets/rz/t-gallery.jpg" alt="映像馆" loading="lazy">
+            <span class="rz-tile-panel">
+              <span class="rz-tile-no">片段 03 · GALLERY</span>
+              <span class="rz-tile-name">映像馆</span>
+              <span class="rz-tile-desc">${(data.gallery||[]).length} 张照片，18 座城市，把走过的路点亮。</span>
+            </span>
+            <span class="rz-tile-go">走进映像馆 <span>→</span></span>
+          </a>
+          <a class="rz-tile rz-t4" href="#/content">
+            <img src="/assets/rz/t-content.jpg" alt="内容" loading="lazy">
+            <span class="rz-tile-panel">
+              <span class="rz-tile-no">片段 04 · CONTENT</span>
+              <span class="rz-tile-name">内容</span>
+              <span class="rz-tile-desc">关于我、做过的事、想分享的东西，都在这片自留地。</span>
+            </span>
+            <span class="rz-tile-go">看看内容 <span>→</span></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           STORY — LOOK FORWARD TO THE FULLEST
+           ============================================================ -->
+      <section class="rz-story" id="rz-story">
+        <div class="rz-story-inner">
+          <div class="rz-story-copy">
+            <p class="rz-kicker">ABOUT LINGPING</p>
+            <h2 class="rz-story-title">LOOK FORWARD<br>TO THE FULLEST</h2>
+            <p class="rz-story-quote">「${escHtml(p.tagline||'记录生活 · 分享热爱')}」</p>
+            <p class="rz-story-text">${escHtml(p.bio||'').replace(/\n/g,'<br>')}</p>
+            <a class="rz-btn rz-btn-dark" href="#/content">关于我 <span>→</span></a>
+          </div>
+          <figure class="rz-story-figure">
+            <img src="/assets/rz/story.jpg" alt="夜色里的回望" loading="lazy">
+            <figcaption>STARRY NIGHT</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           WIDGETS — 音乐播放器 / 更新日志 / 全网热点（功能与 id 原样保留）
+           ============================================================ -->
+      <section class="rz-widgets" id="rz-widgets">
+        <div class="rz-widgets-head">
+          <div>
+            <p class="rz-kicker">INSIDE THE CORNER</p>
+            <h2 class="rz-widgets-title">还在运转的小角落</h2>
+          </div>
+          <p class="rz-widgets-note">音乐、更新日志与全网热点，都还在这里。</p>
+        </div>
+        <div class="music-card-section">
+          <div class="home-pair">
+            <!-- 左：竖长条音乐播放卡 -->
+            <div class="music-card">
+              <div class="mc-disc" id="mc-disc"><div class="mc-disc-hole"></div></div>
+              <div class="mc-info">
+                <p class="mc-eyebrow">♪ Music Player</p>
+                <h3 class="mc-title" id="mc-title">未在播放</h3>
+                <div class="mc-stage">
+                  <p class="mc-lyric" id="mc-lyric">♪ 设置网易云歌曲ID后，这里同步显示歌词 ♪</p>
+                  <div class="mc-playlist" id="mc-playlist"></div>
+                </div>
+                <div class="mc-progress" id="mc-progress"><div class="mc-bar" id="mc-bar"></div></div>
+                <div class="mc-controls">
+                  <button class="mc-btn" id="mc-prev" title="上一首" aria-label="上一首"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M20 5v14a1 1 0 0 1 -1.5 .87l-9 -5a1 1 0 0 1 0 -1.74l9 -5A1 1 0 0 1 20 5z"/><rect x="4" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
+                  <button class="mc-btn mc-play" id="mc-play" title="播放/暂停" aria-label="播放/暂停"><svg class="ic-play" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" width="21" height="21" fill="currentColor"><rect x="7" y="5" width="3.4" height="14" rx="1.1"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.1"/></svg></button>
+                  <button class="mc-btn" id="mc-next" title="下一首" aria-label="下一首"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M4 5v14a1 1 0 0 0 1.5 .87l9 -5a1 1 0 0 0 0 -1.74l-9 -5A1 1 0 0 0 4 5z"/><rect x="17.4" y="5" width="2.6" height="14" rx="1.1"/></svg></button>
+                </div>
+                <button id="mc-list-btn" class="mc-list-btn">播放列表</button>
+              </div>
+            </div>
+
+            <!-- 中：更新日志（默认收起，点条目展开） -->
+            <div class="hp-slot" id="hp-slot">
+              ${logCardHTML()}
+            </div>
+
+            <!-- 右：全网热点 -->
+            <div class="hot-card" id="hot-card">
+              <div class="hot-head">
+                <div>
+                  <p class="hot-eyebrow">Trending Now</p>
+                  <h3 class="hot-title">全网热点</h3>
+                </div>
+                <button class="hot-refresh" id="hot-refresh" type="button" title="刷新" aria-label="刷新热点">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1 -2.64 -6.36"/><path d="M21 3v6h-6"/></svg>
+                </button>
+              </div>
+              <div class="hot-tabs" id="hot-tabs" role="tablist">
+                <button class="hot-tab on" data-src="baidu" role="tab" type="button">百度</button>
+                <button class="hot-tab" data-src="bilibili" role="tab" type="button">哔哩哔哩</button>
+                <button class="hot-tab" data-src="douyin" role="tab" type="button">抖音</button>
+                <button class="hot-tab" data-src="github" role="tab" type="button">GitHub</button>
+              </div>
+              <div class="hot-list" id="hot-list">
+                <div class="hot-state">正在获取热点…</div>
+              </div>
+              <div class="hot-foot"><span id="hot-updated">—</span><span>小小API</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           CTA — 去映像馆
+           ============================================================ -->
+      <section class="rz-cta" id="rz-cta">
+        <p class="rz-kicker">ONE MORE THING</p>
+        <h2 class="rz-cta-title">把走过的路<br>点亮成地图</h2>
+        <p class="rz-cta-lede">${(data.gallery||[]).length} 张照片、18 座城市 —— 映像馆里，还留着快门落下的那一刻。</p>
+        <a class="rz-btn rz-btn-primary" href="${GALLERY_URL}" target="_blank" rel="noopener">进入映像馆 <span>→</span></a>
+      </section>
+
+    </div><!-- /rz-home -->
     </div><!-- /view-home -->
 
     <!-- ============================================================
@@ -5775,6 +5893,6 @@ document.addEventListener('visibilitychange',function(){
   }
 });
 </script>
-
+<script src="assets/rz/home.js?v=2"></script>
 </body>
 </html>

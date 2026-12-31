@@ -1,0 +1,380 @@
+/* ==========================================================================
+   rz-home.css — 首页改版（桃枝 taozhiyy 设计系统）
+   设计系统：C:\Users\dell\.dsh\design-systems\桃枝-taozhiyy
+   - 底色 #dfdff0 / 卡面 #fff8f1 / 粉面 #ffe7ef / 墨色 #140c10 / 次字 #5f4b52
+   - 主色 #edff66（荧光黄绿，胶囊按钮）· 点晴 #b76e79
+   - 展示字：Archivo Black（英） / ZCOOL XiaoWei（中文）
+   ========================================================================== */
+
+.rz-home{
+  --rz-bg:#dfdff0;
+  --rz-surface:#fff8f1;
+  --rz-surface-2:#ffe7ef;
+  --rz-ink:#140c10;
+  --rz-ink-soft:#2a1b22;
+  --rz-muted:#5f4b52;
+  --rz-line:#241322;
+  --rz-primary:#edff66;
+  --rz-accent:#b76e79;
+  --rz-display:'Archivo Black','Arial Black',system-ui,sans-serif;
+  --rz-serif:'ZCOOL XiaoWei','STKaiti','KaiTi',serif;
+  --rz-gutter:clamp(20px,4.6vw,72px);
+  --rz-content:1240px;
+  position:relative;
+  width:100%;
+  color:var(--rz-ink);
+  font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.rz-home *{box-sizing:border-box}
+.rz-home img{display:block;max-width:100%}
+.rz-home :where(p){margin:0}
+.rz-home :where(a){text-decoration:none;color:inherit}
+.rz-home ::selection{background:var(--rz-primary);color:#111}
+/* 全局标题带渐变字（-webkit-text-fill-color:transparent）——新首页标题全部压回去 */
+.rz-home h1,.rz-home h2,.rz-home h3,.rz-home h4{
+  background:none!important;
+  -webkit-background-clip:initial!important;background-clip:initial!important;
+  -webkit-text-fill-color:currentColor!important;
+  color:inherit;
+  text-shadow:none;
+  letter-spacing:normal;
+}
+
+/* 首页打开时：整页底色由深转浅；下班（离开首页）自动恢复 */
+body.rz-home-view{background:#dfdff0}
+body.rz-home-view{overflow-x:clip}
+@supports not (overflow:clip){body.rz-home-view{overflow-x:hidden}}
+body.rz-home-view #wp-stage{will-change:clip-path,transform}
+
+/* 导航：最开始压在视频上是白字；滚入浅色区后变米白毛玻璃 + 深字 */
+body.rz-home-view #topnav{
+  --text-primary:#ffffff;
+  --text-secondary:rgba(255,255,255,.86);
+  --text-muted:rgba(255,255,255,.68);
+  --wf-ink:#ffffff;
+  --gold:#edff66;
+  --glass-bg:rgba(255,248,241,.84);
+  --glass-border:rgba(36,19,34,.10);
+  --surface-border:rgba(36,19,34,.10);
+}
+body.rz-home-view #topnav .nav-brand-star{text-shadow:0 0 14px rgba(237,255,102,.45)}
+body.rz-home-view #topnav.scrolled{
+  --text-primary:#1b1016;
+  --text-secondary:#5f4b52;
+  --text-muted:#7d6a70;
+  --wf-ink:#1b1016;
+  --gold:#b76e79;
+}
+body.rz-home-view #topnav.scrolled .nav-brand-star{text-shadow:none}
+body.rz-home-view #topnav.scrolled{box-shadow:0 8px 30px rgba(95,75,82,.08)}
+
+/* 页脚：在首页里换成米白 + 深字 */
+body.rz-home-view #footer-main{
+  background:var(--rz-surface,#fff8f1);
+  --text-primary:#1b1016;
+  --text-secondary:#5f4b52;
+  --text-muted:#8a7579;
+  --gold:#b76e79;
+  --gold-bright:#9f4a5d;
+  --surface-border:rgba(36,19,34,.10);
+  --glass-border:rgba(36,19,34,.10);
+}
+
+/* 小标签 */
+.rz-kicker{
+  margin:0;
+  font-size:clamp(10px,.95vw,12px);
+  letter-spacing:.32em;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--rz-accent);
+}
+
+/* ---------- 通用胶囊按钮 ---------- */
+.rz-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:14px 26px;border-radius:999px;border:1px solid transparent;
+  font-family:inherit;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  line-height:1;cursor:pointer;transition:transform .25s var(--ease-out,rgba(0,0,0,.2)),background .25s,box-shadow .25s;
+}
+.rz-btn-primary{background:var(--rz-primary);color:#0f0d0a;box-shadow:0 14px 34px rgba(10,6,20,.22)}
+.rz-btn-primary:hover{transform:translateY(-2px);background:#f6ffa1;box-shadow:0 18px 44px rgba(10,6,20,.28)}
+.rz-btn-dark{background:var(--rz-ink);color:#fff8f1}
+.rz-btn-dark:hover{transform:translateY(-2px);background:#2a1b22}
+
+/* ==========================================================================
+   HERO — 巨大 WELCOME 压在动态视频壁纸上（#wp-stage 由 JS clip 成斜四边形）
+   ========================================================================== */
+.rz-hero{
+  position:relative;
+  height:100svh;min-height:640px;
+  display:flex;flex-direction:column;
+  padding:calc(var(--nav-h,64px) + clamp(14px,2.2vh,26px)) var(--rz-gutter) clamp(14px,2.4vh,28px);
+  color:#fff;isolation:isolate;overflow:hidden;
+}
+.rz-hero-tint{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(10,6,22,.46) 0%,rgba(10,6,22,.08) 26%,rgba(10,6,22,0) 52%,rgba(8,4,18,.46) 100%),
+    radial-gradient(ellipse at 12% 30%,rgba(10,6,22,.35),transparent 58%);
+}
+.rz-hero-top{position:absolute;left:var(--rz-gutter);right:var(--rz-gutter);top:calc(var(--nav-h,64px) + clamp(14px,2.2vh,26px));z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rz-hero-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rz-chip{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 15px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.26);
+  background:rgba(20,14,30,.26);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.92);
+  white-space:nowrap;
+}
+.rz-chip i{width:6px;height:6px;border-radius:50%;background:var(--rz-primary);font-style:normal;flex:none}
+.rz-hero-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vh,24px) 0 clamp(0px,16vh,128px)}
+.rz-hero-welcome{
+  margin:0;font-family:var(--rz-display);font-weight:400;
+  font-size:clamp(54px,13.8vw,214px);line-height:.83;letter-spacing:-.035em;text-transform:uppercase;
+  color:#fff;text-shadow:0 12px 48px rgba(8,2,22,.30);
+}
+.rz-hero-script{
+  position:absolute;right:clamp(0px,1vw,18px);top:clamp(-10px,-.5vw,2px);
+  font-family:var(--rz-serif);font-style:italic;
+  font-size:clamp(30px,4.4vw,66px);line-height:1;letter-spacing:.01em;
+  color:#fff;transform:rotate(-5deg);transform-origin:right bottom;
+  text-shadow:0 6px 26px rgba(8,2,22,.35);pointer-events:none;white-space:nowrap;
+}
+.rz-hero-sub{margin-top:clamp(10px,2vh,20px);font-size:clamp(14px,1.35vw,19px);color:rgba(255,255,255,.94);letter-spacing:.01em}
+.rz-hero-tag{margin-top:5px;font-size:clamp(11px,1vw,13.5px);letter-spacing:.12em;color:rgba(255,255,255,.70)}
+.rz-hero-inner .rz-btn{align-self:flex-start;margin-top:clamp(14px,2.6vh,28px)}
+
+.rz-hero-foot{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.rz-hero-mark{
+  font-family:var(--rz-serif);font-size:clamp(64px,15.8vw,238px);line-height:.76;letter-spacing:.04em;
+  color:#fff;text-shadow:0 12px 46px rgba(8,2,22,.38);white-space:nowrap;user-select:none;
+}
+.rz-hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:10px;padding-bottom:clamp(4px,1.4vh,16px);text-align:right}
+.rz-hero-scroll{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.86)}
+.rz-hero-scroll b{font-weight:400;display:inline-block;animation:rzBob 2.4s ease-in-out infinite}
+.rz-hero-meta{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.56)}
+@keyframes rzBob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
+/* ==========================================================================
+   ABOUT — FEEL FREE TO KEEP SCROLLING DOWN
+   ========================================================================== */
+.rz-about{
+  position:relative;background:var(--rz-surface);
+  padding:clamp(76px,14vh,136px) var(--rz-gutter) clamp(34px,5vh,56px);
+  text-align:center;
+}
+.rz-about .rz-kicker{margin-bottom:clamp(14px,2.2vh,22px)}
+.rz-about-title{
+  margin:0 auto;font-family:var(--rz-display);font-weight:400;
+  font-size:clamp(34px,7.1vw,106px);line-height:.9;letter-spacing:-.03em;text-transform:uppercase;
+  color:var(--rz-ink);
+}
+.rz-about-lede{
+  max-width:640px;margin:clamp(20px,3.6vh,38px) auto 0;
+  font-size:clamp(14px,1.1vw,17px);line-height:1.95;color:var(--rz-muted);
+}
+.rz-about-hint{
+  margin-top:clamp(24px,4vh,44px);display:inline-flex;align-items:center;gap:12px;
+  font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--rz-accent);
+}
+.rz-about-hint::before,.rz-about-hint::after{content:'';width:30px;height:1px;background:rgba(183,110,121,.4)}
+
+/* ==========================================================================
+   REVEAL — sticky 窗口，由 58vw×52vh 圆角窗放大成全屏
+   ========================================================================== */
+.rz-reveal{position:relative;background:var(--rz-surface);height:calc(100svh + 1000px)}
+.rz-reveal-pin{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rz-window{
+  position:relative;flex:none;margin:0;width:58vw;height:52vh;min-width:280px;
+  border-radius:2.25rem;overflow:hidden;background:#cfc9c2;
+  box-shadow:0 32px 100px rgba(255,143,171,.22),0 12px 36px rgba(95,75,82,.12);
+  transform:translateZ(0);will-change:width,height,border-radius;
+}
+.rz-window-img{width:100%;height:100%;object-fit:cover;object-position:center 42%;transform:scale(1.08);will-change:transform}
+.rz-window::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(12,8,18,.34) 0%,rgba(12,8,18,0) 22%,rgba(12,8,18,0) 58%,rgba(10,5,16,.70) 100%);
+}
+.rz-window-top{
+  position:absolute;left:clamp(16px,2.6vw,40px);right:clamp(16px,2.6vw,40px);top:clamp(14px,2.4vh,28px);
+  display:flex;justify-content:space-between;gap:16px;z-index:2;
+  font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.88);
+}
+.rz-window-cap{
+  position:absolute;left:clamp(16px,3.2vw,52px);right:clamp(16px,3.2vw,52px);bottom:clamp(18px,4vh,48px);z-index:2;
+  display:flex;flex-direction:column;gap:10px;color:#fff;
+}
+.rz-window-cap small{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.rz-window-cap strong{font-weight:500;font-size:clamp(17px,2vw,28px);line-height:1.5;letter-spacing:.01em;max-width:44em}
+@media (max-width:767px){
+  .rz-reveal{height:calc(100svh + 640px)}
+  .rz-window{width:92vw;height:52vh;border-radius:1.75rem}
+  .rz-window-top{font-size:9px;letter-spacing:.2em}
+  .rz-window-cap strong{font-size:15px;line-height:1.55}
+}
+
+/* ==========================================================================
+   BENTO — 四张微倾的片段卡（blur 玻璃标题条压在图卡上）
+   ========================================================================== */
+.rz-bento{
+  position:relative;background:var(--rz-surface-2);overflow:hidden;
+  padding:clamp(74px,12vh,132px) var(--rz-gutter) clamp(88px,14vh,156px);
+}
+.rz-bento::before{
+  content:'';position:absolute;right:-12vw;top:-10vw;width:44vw;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 68%);pointer-events:none;
+}
+.rz-sec-head{position:relative;max-width:var(--rz-content);margin:0 auto clamp(34px,6vh,70px);display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.rz-sec-title{margin:8px 0 0;font-family:var(--rz-display);font-weight:400;font-size:clamp(32px,5.6vw,82px);line-height:.93;letter-spacing:-.025em;color:var(--rz-ink)}
+.rz-sec-note{max-width:300px;font-size:13.5px;line-height:1.8;color:var(--rz-muted);margin:0}
+.rz-tiles{position:relative;max-width:var(--rz-content);margin:0 auto;display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(16px,2.2vw,32px);align-items:start}
+.rz-tile{
+  position:relative;display:block;overflow:hidden;border-radius:28px;
+  border:1px solid rgba(36,19,34,.14);background:#c7c4bd;color:var(--rz-ink);
+  box-shadow:0 22px 56px rgba(95,75,82,.13);
+  transform:rotate(var(--rz-rot,0deg));
+  transition:transform .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s;
+  isolation:isolate;will-change:transform;
+}
+.rz-tile:hover{transform:rotate(0deg) translateY(-8px);box-shadow:0 36px 96px rgba(95,75,82,.26)}
+.rz-tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s cubic-bezier(.2,.7,.2,1);transform:scale(1.02)}
+.rz-tile:hover>img{transform:scale(1.09)}
+.rz-tile::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(15,8,14,.06),rgba(15,8,14,.34))}
+.rz-t1{grid-column:span 7;--rz-rot:-1.8deg;aspect-ratio:16/10.4}
+.rz-t2{grid-column:span 5;--rz-rot:1.9deg;aspect-ratio:1/.94;margin-top:clamp(18px,3.4vw,58px)}
+.rz-t3{grid-column:span 5;--rz-rot:1.5deg;aspect-ratio:1/.94;margin-top:-1.4vw}
+.rz-t4{grid-column:span 7;--rz-rot:-1.5deg;aspect-ratio:16/10.4;margin-top:clamp(6px,1.2vw,20px)}
+.rz-tile-panel{
+  position:absolute;left:14px;right:14px;top:14px;z-index:3;
+  border-radius:18px;padding:clamp(14px,1.6vw,24px) clamp(16px,1.9vw,28px) clamp(14px,1.5vw,22px);
+  background:rgba(255,248,241,.58);
+  backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
+  border:1px solid rgba(255,255,255,.52);box-shadow:0 12px 32px rgba(36,19,34,.09);
+  transition:background .4s;
+}
+.rz-tile:hover .rz-tile-panel{background:rgba(255,248,241,.76)}
+.rz-tile-no{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;font-weight:700;color:var(--rz-accent)}
+.rz-tile-name{display:block;margin:5px 0 6px;font-family:var(--rz-serif);font-weight:400;font-size:clamp(26px,3.1vw,46px);line-height:1.15;letter-spacing:.03em;color:#150b10}
+.rz-tile-desc{display:block;font-size:clamp(12px,1.02vw,14px);line-height:1.7;color:#493940;max-width:32em}
+.rz-tile-go{
+  position:absolute;left:24px;bottom:20px;z-index:3;
+  display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+  background:rgba(255,248,241,.86);border:1px solid rgba(36,19,34,.10);
+  font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1b1016;
+  transition:background .3s;
+}
+.rz-tile:hover .rz-tile-go{background:#fff8f1}
+.rz-tile-go span{transition:transform .3s}
+.rz-tile:hover .rz-tile-go span{transform:translateX(3px)}
+
+/* ==========================================================================
+   STORY — LOOK FORWARD TO THE FULLEST
+   ========================================================================== */
+.rz-story{position:relative;background:var(--rz-surface);overflow:hidden;padding:clamp(76px,12vh,130px) var(--rz-gutter)}
+.rz-story-inner{max-width:var(--rz-content);margin:0 auto;display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(26px,5vw,80px);align-items:center}
+.rz-story-copy{position:relative;z-index:2}
+.rz-story-title{margin:10px 0 clamp(16px,2.4vh,26px);font-family:var(--rz-display);font-weight:400;font-size:clamp(28px,4.25vw,66px);line-height:.92;letter-spacing:-.028em;color:var(--rz-ink)}
+.rz-story-quote{margin:0 0 16px;font-family:var(--rz-serif);font-size:clamp(20px,2.1vw,30px);line-height:1.55;color:var(--rz-ink)}
+.rz-story-copy p.rz-story-text{margin:0 0 26px;font-size:14px;line-height:1.9;color:var(--rz-muted);max-width:34em}
+.rz-story-figure{position:relative;margin:0;transform:rotate(2.2deg);border-radius:26px;overflow:hidden;border:1px solid rgba(36,19,34,.12);box-shadow:0 32px 84px rgba(95,75,82,.22)}
+.rz-story-figure img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.rz-story-figure figcaption{position:absolute;left:16px;bottom:14px;z-index:2;padding:7px 13px;border-radius:999px;background:rgba(255,248,241,.82);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#2a1b22}
+
+/* ==========================================================================
+   WIDGETS — 原来的三张卡保留功能，变量翻成浅色皮肤
+   ========================================================================== */
+.rz-widgets{
+  position:relative;
+  background:linear-gradient(180deg,var(--rz-bg) 0%,#e9e2f0 100%);
+  padding:clamp(64px,10vh,110px) 0 clamp(44px,6vh,80px);
+  --glass-bg:rgba(255,248,241,.88);
+  --glass-border:rgba(36,19,34,.12);
+  --surface-border:rgba(36,19,34,.10);
+  --surface-border-strong:rgba(36,19,34,.18);
+  --text-primary:#1c1117;
+  --text-secondary:#5f4b52;
+  --text-muted:#7b6970;
+  --wf-ink:#1c1117;
+  --gold:#b76e79;
+  --gold-bright:#9f4a5d;
+  --gold-pale:#a35c69;
+  --gold-glow:rgba(183,110,121,.18);
+  --shadow-card:0 18px 50px rgba(95,75,82,.10);
+  --shadow-card-hover:0 24px 64px rgba(95,75,82,.18);
+}
+.rz-widgets-head{max-width:var(--rz-content);margin:0 auto clamp(24px,4vh,40px);padding:0 var(--rz-gutter);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rz-widgets-title{margin:8px 0 0;font-family:var(--rz-display);font-weight:400;font-size:clamp(28px,4.4vw,62px);line-height:.95;letter-spacing:-.02em;color:var(--rz-ink)}
+.rz-widgets-note{max-width:300px;font-size:13px;line-height:1.8;color:var(--rz-muted)}
+.rz-widgets .music-card-section{max-width:none;margin:0;padding:0 var(--rz-gutter)}
+.rz-widgets .home-pair{max-width:var(--rz-content);margin:0 auto;gap:clamp(14px,1.6vw,24px)}
+/* 浅色皮肤下把几处写死的深色 rgba 改掉 */
+.rz-widgets .hot-tab{background:rgba(36,19,34,.05)}
+.rz-widgets .hot-tab.on{background:rgba(183,110,121,.16);color:#7d3347}
+.rz-widgets .hot-item:hover{background:rgba(36,19,34,.05)}
+.rz-widgets .hot-refresh{background:rgba(36,19,34,.05)}
+.rz-widgets .log-count{background:rgba(183,110,121,.10)}
+.rz-widgets .log-item:hover{background:rgba(36,19,34,.04)}
+.rz-widgets .log-tag{background:rgba(183,110,121,.14);border-color:rgba(183,110,121,.32)}
+.rz-widgets .log-list::-webkit-scrollbar-thumb{background:rgba(183,110,121,.45)}
+.rz-widgets .mc-list-btn{background:rgba(36,19,34,.05)}
+.rz-widgets .mc-progress{background:rgba(36,19,34,.12)}
+.rz-widgets .mc-playlist{background:rgba(255,248,241,.96)}
+.rz-widgets .mc-play-item:hover{background:rgba(36,19,34,.06)}
+
+/* ==========================================================================
+   CTA
+   ========================================================================== */
+.rz-cta{position:relative;background:var(--rz-surface);padding:clamp(70px,11vh,120px) var(--rz-gutter) clamp(60px,9vh,100px);text-align:center;overflow:hidden}
+.rz-cta::before{content:'';position:absolute;left:-8vw;bottom:-16vw;width:40vw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(223,223,240,.85),rgba(223,223,240,0) 68%);pointer-events:none}
+.rz-cta-title{position:relative;margin:12px auto 22px;max-width:16ch;font-family:var(--rz-display);font-weight:400;font-size:clamp(34px,6.6vw,100px);line-height:.92;letter-spacing:-.03em;color:var(--rz-ink)}
+.rz-cta-lede{position:relative;max-width:520px;margin:0 auto 30px;font-size:14.5px;line-height:1.9;color:var(--rz-muted)}
+.rz-cta .rz-btn{position:relative}
+
+/* ==========================================================================
+   RESPONSIVE
+   ========================================================================== */
+@media (max-width:900px){
+  .rz-hero-script{font-size:clamp(26px,4.6vw,44px)}
+  .rz-story-inner{grid-template-columns:1fr;gap:30px}
+  .rz-story-figure{transform:rotate(1.4deg)}
+  .rz-tile-desc{display:none}
+}
+@media (max-width:760px){
+  .rz-hero{padding-top:calc(var(--nav-h,64px) + 10px)}
+  .rz-hero-top{gap:8px}
+  .rz-chip{padding:7px 12px;font-size:10px;letter-spacing:.12em}
+  .rz-hero-welcome{font-size:clamp(50px,14.6vw,86px);letter-spacing:-.03em}
+  .rz-hero-script{position:static;align-self:flex-end;margin:-2px 0 0;font-size:30px;transform:rotate(-4deg);isolation:auto}
+  .rz-hero-mark{font-size:clamp(62px,17.5vw,110px)}
+  .rz-hero-side{gap:6px}
+  .rz-hero-scroll{font-size:9.5px;letter-spacing:.2em}
+  .rz-hero-meta{display:none}
+  .rz-tiles{grid-template-columns:1fr;gap:22px}
+  .rz-tile{grid-column:auto!important;aspect-ratio:16/11!important;margin-top:0!important}
+  .rz-t1,.rz-t4{--rz-rot:-1.1deg}
+  .rz-t2,.rz-t3{--rz-rot:1.2deg}
+  .rz-tile-go{left:18px;bottom:16px}
+  .rz-tile-name{font-size:30px}
+  .rz-sec-head{display:block}
+  .rz-sec-note{margin-top:12px}
+  .rz-widgets-head{display:block}
+  .rz-widgets-note{margin-top:10px}
+  .rz-about{padding-top:76px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rz-hero-scroll b{animation:none}
+  .rz-tile,.rz-tile>img{transition:none}
+}
+
+/* 浅色首页：桌宠贴到左下角，别挡住首屏/关于区的按钮 */
+body.rz-home-view .pet-container{bottom:14px}
+body.rz-home-view .rz-hero-mark{margin-left:78px}
+@media (max-width:760px){
+  body.rz-home-view .pet-container{bottom:8px;left:6px}
+  body.rz-home-view .pet-img{width:76px}
+  body.rz-home-view .rz-hero-mark{margin-left:70px}
+}
