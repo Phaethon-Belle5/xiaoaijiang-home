@@ -45,10 +45,6 @@
 /* 首页打开时：整页底色由深转浅；下班（离开首页）自动恢复 */
 body.rz-home-view{background:#dfdff0}
 body.rz-home-view{overflow-x:clip}
-body.rz-home-view #wp-stage{
-  background:#0b0e14 url('/assets/rz/hero.webp?v=3') center/cover no-repeat;
-}
-body.rz-home-view #wp-stage > *{display:none!important}
 @supports not (overflow:clip){body.rz-home-view{overflow-x:hidden}}
 body.rz-home-view #wp-stage{will-change:clip-path,transform}
 
@@ -121,8 +117,8 @@ body.rz-home-view #footer-main{
 .rz-hero-tint{
   position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
-    linear-gradient(180deg,rgba(9,6,20,.58) 0%,rgba(9,6,20,.22) 28%,rgba(9,6,20,.14) 54%,rgba(8,4,18,.56) 100%),
-    radial-gradient(ellipse at 18% 34%,rgba(9,6,20,.52),transparent 62%);
+    linear-gradient(180deg,rgba(10,6,22,.46) 0%,rgba(10,6,22,.08) 26%,rgba(10,6,22,0) 52%,rgba(8,4,18,.46) 100%),
+    radial-gradient(ellipse at 12% 30%,rgba(10,6,22,.35),transparent 58%);
 }
 .rz-hero-top{position:absolute;left:var(--rz-gutter);right:var(--rz-gutter);top:calc(var(--nav-h,64px) + clamp(14px,2.2vh,26px));z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rz-hero-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -269,11 +265,12 @@ body.rz-home-view #footer-main{
 .rz-tile-go{
   position:absolute;left:24px;bottom:20px;z-index:3;
   display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
-  background:rgba(255,248,241,.86);border:1px solid rgba(36,19,34,.10);
-  font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1b1016;
+  background:transparent;border:1px solid transparent;
+  font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#fff;
+  text-shadow:0 1px 12px rgba(10,6,16,.7),0 1px 3px rgba(10,6,16,.55);
   transition:background .3s;
 }
-.rz-tile:hover .rz-tile-go{background:#fff8f1}
+.rz-tile:hover .rz-tile-go{background:transparent}
 .rz-tile-go span{transition:transform .3s}
 .rz-tile:hover .rz-tile-go span{transform:translateX(3px)}
 

@@ -9,7 +9,6 @@
   'use strict';
 
   var _rzTeardown=null;
-  var _rzHomeSuppressed=false;
 
   function rzScrollTo(id){
     var el=document.getElementById(id);
@@ -24,10 +23,6 @@
     var st=document.getElementById('wp-stage');
     if(st){
       st.style.clipPath='';st.style.borderRadius='';st.style.transform='';st.style.willChange='';
-    }
-    if(_rzHomeSuppressed&&typeof window.initWallpapers==='function'){
-      _rzHomeSuppressed=false;
-      try{window.initWallpapers();}catch(e){}
     }
   }
   window.rzLeaveHome=rzLeaveHome;
@@ -46,18 +41,7 @@
     var hero=document.getElementById('rz-hero');
     var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-    if(stage){
-      stage.style.willChange='clip-path,transform';
-      /* 首页首屏用 hero.webp 作背景；壁纸视频先暂停，离开首页时再恢复 */
-      _rzHomeSuppressed=true;
-      var vids=stage.querySelectorAll('video');
-      vids.forEach(function(v){
-        try{
-          v.pause();
-          v.addEventListener('play',function(){if(document.body.classList.contains('rz-home-view')){try{v.pause();}catch(e){}}});
-        }catch(e){}
-      });
-    }
+    if(stage)stage.style.willChange='clip-path,transform';
 
     var raf=0,lastW=0,lastH=0,lastP=-1,lastY=-1;
 

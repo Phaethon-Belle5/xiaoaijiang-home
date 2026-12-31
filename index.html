@@ -1435,7 +1435,7 @@ main#main{position:relative;z-index:1}
 @media(min-width:769px){.pill-nav-wrap{display:flex!important}}
 </style>
 <link rel="stylesheet" href="assets/fonts/rz/fonts.css?v=2">
-<link rel="stylesheet" href="assets/rz/home.css?v=2">
+<link rel="stylesheet" href="assets/rz/home.css?v=3">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -3478,7 +3478,6 @@ function initWallpapers(){
 const WP_STALL_MS=15000; // 连续 15s 一个字节都没到才判失败，不再用固定就绪期限
 function playVideoQueue(stage,oldVid){
   if(!stage)return;
-  if(document.body.classList.contains('rz-home-view'))return; // 首页用 hero.webp，不再加载壁纸视频
   if(videoIdx>=videoQueue.length)videoIdx=0;
   const item=videoQueue[videoIdx];if(!item||!item.src){showSolidWallpaper(stage);return;}
   const v=document.createElement('video');v.src=item.src;v.autoplay=true;v.muted=true;v.playsInline=true;v.loop=true;
@@ -3854,7 +3853,7 @@ function renderMain(){
             <a class="rz-btn rz-btn-dark" href="#/content">关于我 <span>→</span></a>
           </div>
           <figure class="rz-story-figure">
-            <img src="/assets/rz/story.jpg" alt="夜色里的回望" loading="lazy">
+            <img src="/assets/rz/story.webp" alt="夜色里的回望" loading="lazy">
             <figcaption>STARRY NIGHT</figcaption>
           </figure>
         </div>
@@ -5885,6 +5884,6 @@ document.addEventListener('visibilitychange',function(){
   }
 });
 </script>
-<script src="assets/rz/home.js?v=3"></script>
+<script src="assets/rz/home.js?v=4"></script>
 </body>
 </html>
