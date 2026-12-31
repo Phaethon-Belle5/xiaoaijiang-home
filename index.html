@@ -1434,8 +1434,8 @@ main#main{position:relative;z-index:1}
 }
 @media(min-width:769px){.pill-nav-wrap{display:flex!important}}
 </style>
-<link rel="stylesheet" href="assets/fonts/rz/fonts.css">
-<link rel="stylesheet" href="assets/rz/home.css?v=1">
+<link rel="stylesheet" href="assets/fonts/rz/fonts.css?v=2">
+<link rel="stylesheet" href="assets/rz/home.css?v=2">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -3478,6 +3478,7 @@ function initWallpapers(){
 const WP_STALL_MS=15000; // 连续 15s 一个字节都没到才判失败，不再用固定就绪期限
 function playVideoQueue(stage,oldVid){
   if(!stage)return;
+  if(document.body.classList.contains('rz-home-view'))return; // 首页用 hero.webp，不再加载壁纸视频
   if(videoIdx>=videoQueue.length)videoIdx=0;
   const item=videoQueue[videoIdx];if(!item||!item.src){showSolidWallpaper(stage);return;}
   const v=document.createElement('video');v.src=item.src;v.autoplay=true;v.muted=true;v.playsInline=true;v.loop=true;
@@ -3754,7 +3755,7 @@ function renderMain(){
         </div>
         <div class="rz-hero-inner">
           <h1 class="rz-hero-welcome">WELCOME</h1>
-          <p class="rz-hero-script" aria-hidden="true">lingping</p>
+          <p class="rz-hero-script" aria-label="lingping"><span style="--i:0">l</span><span style="--i:1">i</span><span style="--i:2">n</span><span style="--i:3">g</span><span style="--i:4">p</span><span style="--i:5">i</span><span style="--i:6">n</span><span style="--i:7">g</span></p>
           <p class="rz-hero-sub">This is only the beginning</p>
           <p class="rz-hero-tag">${escHtml(p.tagline||'记录生活 · 分享热爱')}</p>
           <button type="button" class="rz-btn rz-btn-primary" onclick="rzScrollTo('rz-about')">✈&nbsp; EXPLORE</button>
@@ -3784,15 +3785,7 @@ function renderMain(){
       <section class="rz-reveal" id="rz-reveal">
         <div class="rz-reveal-pin">
           <figure class="rz-window" id="rz-window">
-            <img class="rz-window-img" id="rz-window-img" src="/assets/rz/about.jpg" alt="龙族 · 上杉绘梨衣" loading="lazy">
-            <div class="rz-window-top" id="rz-window-top">
-              <span>WELCOME TO ${escHtml(p.name||'伶俜')}</span>
-              <span>NO. 2026</span>
-            </div>
-            <figcaption class="rz-window-cap" id="rz-window-cap">
-              <small>SCROLL TO IMMERSE</small>
-              <strong>把看过的风景、走过的城市和此刻的心情，<br>慢慢收进这片自留地。</strong>
-            </figcaption>
+            <iframe class="rz-window-frame" src="/assets/rz/wind-flowers.html" title="风之歌与花之名 · 交互绘景" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
           </figure>
         </div>
       </section>
@@ -3810,7 +3803,7 @@ function renderMain(){
         </header>
         <div class="rz-tiles">
           <a class="rz-tile rz-t1" href="#/memos">
-            <img src="/assets/rz/t-say.jpg" alt="说说" loading="lazy">
+            <img src="/assets/rz/t-say.webp" alt="说说" loading="lazy">
             <span class="rz-tile-panel">
               <span class="rz-tile-no">片段 01 · NOTES</span>
               <span class="rz-tile-name">说说</span>
@@ -3819,7 +3812,7 @@ function renderMain(){
             <span class="rz-tile-go">进入说说 <span>→</span></span>
           </a>
           <a class="rz-tile rz-t2" href="#/dimension">
-            <img src="/assets/rz/t-dim.jpg" alt="次元柜" loading="lazy">
+            <img src="/assets/rz/t-dim.webp" alt="次元柜" loading="lazy">
             <span class="rz-tile-panel">
               <span class="rz-tile-no">片段 02 · CABINET</span>
               <span class="rz-tile-name">次元柜</span>
@@ -3828,7 +3821,7 @@ function renderMain(){
             <span class="rz-tile-go">翻翻次元柜 <span>→</span></span>
           </a>
           <a class="rz-tile rz-t3" href="${GALLERY_URL}" target="_blank" rel="noopener">
-            <img src="/assets/rz/t-gallery.jpg" alt="映像馆" loading="lazy">
+            <img src="/assets/rz/t-gallery.webp" alt="映像馆" loading="lazy">
             <span class="rz-tile-panel">
               <span class="rz-tile-no">片段 03 · GALLERY</span>
               <span class="rz-tile-name">映像馆</span>
@@ -3837,7 +3830,7 @@ function renderMain(){
             <span class="rz-tile-go">走进映像馆 <span>→</span></span>
           </a>
           <a class="rz-tile rz-t4" href="#/content">
-            <img src="/assets/rz/t-content.jpg" alt="内容" loading="lazy">
+            <img src="/assets/rz/t-content.webp" alt="内容" loading="lazy">
             <span class="rz-tile-panel">
               <span class="rz-tile-no">片段 04 · CONTENT</span>
               <span class="rz-tile-name">内容</span>
@@ -3876,7 +3869,6 @@ function renderMain(){
             <p class="rz-kicker">INSIDE THE CORNER</p>
             <h2 class="rz-widgets-title">还在运转的小角落</h2>
           </div>
-          <p class="rz-widgets-note">音乐、更新日志与全网热点，都还在这里。</p>
         </div>
         <div class="music-card-section">
           <div class="home-pair">
@@ -5893,6 +5885,6 @@ document.addEventListener('visibilitychange',function(){
   }
 });
 </script>
-<script src="assets/rz/home.js?v=2"></script>
+<script src="assets/rz/home.js?v=3"></script>
 </body>
 </html>

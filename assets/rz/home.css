@@ -45,6 +45,10 @@
 /* 首页打开时：整页底色由深转浅；下班（离开首页）自动恢复 */
 body.rz-home-view{background:#dfdff0}
 body.rz-home-view{overflow-x:clip}
+body.rz-home-view #wp-stage{
+  background:#0b0e14 url('/assets/rz/hero.webp?v=3') center/cover no-repeat;
+}
+body.rz-home-view #wp-stage > *{display:none!important}
 @supports not (overflow:clip){body.rz-home-view{overflow-x:hidden}}
 body.rz-home-view #wp-stage{will-change:clip-path,transform}
 
@@ -117,8 +121,8 @@ body.rz-home-view #footer-main{
 .rz-hero-tint{
   position:absolute;inset:0;z-index:0;pointer-events:none;
   background:
-    linear-gradient(180deg,rgba(10,6,22,.46) 0%,rgba(10,6,22,.08) 26%,rgba(10,6,22,0) 52%,rgba(8,4,18,.46) 100%),
-    radial-gradient(ellipse at 12% 30%,rgba(10,6,22,.35),transparent 58%);
+    linear-gradient(180deg,rgba(9,6,20,.58) 0%,rgba(9,6,20,.22) 28%,rgba(9,6,20,.14) 54%,rgba(8,4,18,.56) 100%),
+    radial-gradient(ellipse at 18% 34%,rgba(9,6,20,.52),transparent 62%);
 }
 .rz-hero-top{position:absolute;left:var(--rz-gutter);right:var(--rz-gutter);top:calc(var(--nav-h,64px) + clamp(14px,2.2vh,26px));z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .rz-hero-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -133,8 +137,8 @@ body.rz-home-view #footer-main{
 .rz-chip i{width:6px;height:6px;border-radius:50%;background:var(--rz-primary);font-style:normal;flex:none}
 .rz-hero-inner{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vh,24px) 0 clamp(0px,16vh,128px)}
 .rz-hero-welcome{
-  margin:0;font-family:var(--rz-display);font-weight:400;
-  font-size:clamp(54px,13.8vw,214px);line-height:.83;letter-spacing:-.035em;text-transform:uppercase;
+  margin:0;font-family:'Archivo','Archivo Black',system-ui,sans-serif;font-weight:600;
+  font-size:clamp(46px,11.2vw,172px);line-height:.86;letter-spacing:-.03em;text-transform:uppercase;
   color:#fff;text-shadow:0 12px 48px rgba(8,2,22,.30);
 }
 .rz-hero-script{
@@ -144,6 +148,12 @@ body.rz-home-view #footer-main{
   color:#fff;transform:rotate(-5deg);transform-origin:right bottom;
   text-shadow:0 6px 26px rgba(8,2,22,.35);pointer-events:none;white-space:nowrap;
 }
+.rz-hero-script span{
+  display:inline-block;opacity:0;transform:translateY(.32em);filter:blur(6px);
+  animation:rzLingIn .55s cubic-bezier(.2,.7,.25,1) forwards;
+  animation-delay:calc(.35s + var(--i,0)*.095s);
+}
+@keyframes rzLingIn{to{opacity:1;transform:translateY(0);filter:blur(0)}}
 .rz-hero-sub{margin-top:clamp(10px,2vh,20px);font-size:clamp(14px,1.35vw,19px);color:rgba(255,255,255,.94);letter-spacing:.01em}
 .rz-hero-tag{margin-top:5px;font-size:clamp(11px,1vw,13.5px);letter-spacing:.12em;color:rgba(255,255,255,.70)}
 .rz-hero-inner .rz-btn{align-self:flex-start;margin-top:clamp(14px,2.6vh,28px)}
@@ -190,15 +200,11 @@ body.rz-home-view #footer-main{
 .rz-reveal-pin{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .rz-window{
   position:relative;flex:none;margin:0;width:58vw;height:52vh;min-width:280px;
-  border-radius:2.25rem;overflow:hidden;background:#cfc9c2;
+  border-radius:2.25rem;overflow:hidden;background:#1c1328;
   box-shadow:0 32px 100px rgba(255,143,171,.22),0 12px 36px rgba(95,75,82,.12);
   transform:translateZ(0);will-change:width,height,border-radius;
 }
-.rz-window-img{width:100%;height:100%;object-fit:cover;object-position:center 42%;transform:scale(1.08);will-change:transform}
-.rz-window::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(12,8,18,.34) 0%,rgba(12,8,18,0) 22%,rgba(12,8,18,0) 58%,rgba(10,5,16,.70) 100%);
-}
+.rz-window-frame{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;pointer-events:none;background:#1c1328}
 .rz-window-top{
   position:absolute;left:clamp(16px,2.6vw,40px);right:clamp(16px,2.6vw,40px);top:clamp(14px,2.4vh,28px);
   display:flex;justify-content:space-between;gap:16px;z-index:2;
@@ -308,7 +314,6 @@ body.rz-home-view #footer-main{
 }
 .rz-widgets-head{max-width:var(--rz-content);margin:0 auto clamp(24px,4vh,40px);padding:0 var(--rz-gutter);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .rz-widgets-title{margin:8px 0 0;font-family:var(--rz-display);font-weight:400;font-size:clamp(28px,4.4vw,62px);line-height:.95;letter-spacing:-.02em;color:var(--rz-ink)}
-.rz-widgets-note{max-width:300px;font-size:13px;line-height:1.8;color:var(--rz-muted)}
 .rz-widgets .music-card-section{max-width:none;margin:0;padding:0 var(--rz-gutter)}
 .rz-widgets .home-pair{max-width:var(--rz-content);margin:0 auto;gap:clamp(14px,1.6vw,24px)}
 /* 浅色皮肤下把几处写死的深色 rgba 改掉 */
@@ -347,7 +352,7 @@ body.rz-home-view #footer-main{
   .rz-hero{padding-top:calc(var(--nav-h,64px) + 10px)}
   .rz-hero-top{gap:8px}
   .rz-chip{padding:7px 12px;font-size:10px;letter-spacing:.12em}
-  .rz-hero-welcome{font-size:clamp(50px,14.6vw,86px);letter-spacing:-.03em}
+  .rz-hero-welcome{font-size:clamp(40px,11.8vw,72px);letter-spacing:-.02em}
   .rz-hero-script{position:static;align-self:flex-end;margin:-2px 0 0;font-size:30px;transform:rotate(-4deg);isolation:auto}
   .rz-hero-mark{font-size:clamp(62px,17.5vw,110px)}
   .rz-hero-side{gap:6px}
@@ -362,11 +367,11 @@ body.rz-home-view #footer-main{
   .rz-sec-head{display:block}
   .rz-sec-note{margin-top:12px}
   .rz-widgets-head{display:block}
-  .rz-widgets-note{margin-top:10px}
   .rz-about{padding-top:76px}
 }
 @media (prefers-reduced-motion:reduce){
   .rz-hero-scroll b{animation:none}
+  .rz-hero-script span{animation:none;opacity:1;transform:none;filter:none}
   .rz-tile,.rz-tile>img{transition:none}
 }
 
